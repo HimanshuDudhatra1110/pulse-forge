@@ -1,0 +1,34 @@
+{
+  "name": "pulseforge",
+  "version": "1.0.0",
+  "description": "A modern backend-first monitoring platform for APIs and websites with real-time health checks, scheduling, alerts, and analytics.",
+  "type": "module",
+  "author": "Himanshu Dudhatra",
+  "license": "MIT",
+  "private": true,
+  "keywords": [
+    "monitoring",
+    "observability",
+    "uptime-monitor",
+    "api-monitoring",
+    "website-monitoring",
+    "health-check",
+    "status-page",
+    "nodejs",
+    "express",
+    "typescript",
+    "bullmq",
+    "redis",
+    "mongodb",
+    "socketio",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "",
+    "build": "",
+    "start": "",
+    "lint": "",
+    "format": "",
+    "test": ""
+  }
+}
