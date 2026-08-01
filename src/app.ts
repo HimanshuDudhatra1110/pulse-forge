@@ -1,0 +1,17 @@
+import express from "express";
+import notFoundMiddleware from "./middlewares/notFound.middleware.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
+
+const app = express();
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.status(200).json({ success: true, message: "Welcome to PulseForge 🚀" });
+});
+
+app.use(notFoundMiddleware);
+
+app.use(errorMiddleware);
+
+export default app;
