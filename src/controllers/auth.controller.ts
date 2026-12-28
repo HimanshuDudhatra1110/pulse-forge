@@ -1,5 +1,11 @@
 import { Request, Response } from "express";
-import { login, logout, refresh, register } from "../services/auth.service.js";
+import {
+  getCurrentUser,
+  login,
+  logout,
+  refresh,
+  register,
+} from "../services/auth.service.js";
 import {
   clearAuthCookies,
   setAccessCookie,
@@ -74,7 +80,7 @@ export const meController = async (req: Request, res: Response) => {
     throw new AppError("Authentication required", 401);
   }
 
-  const user = await getCurrentUser(req.user.sub);
+  const user = await getCurrentUser(req.user.userId);
 
   return res.status(200).json({
     user,

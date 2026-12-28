@@ -14,15 +14,19 @@ interface RefreshTokenPayload {
   sid: string;
 }
 
+// The random jwtid keeps two tokens signed in the same second from being
+// identical, which would leave the old refresh token valid after rotation.
 export const generateAccessToken = (payload: AccessTokenPayload): string => {
   return jwt.sign(payload, env.JWT_ACCESS_SECRET, {
     expiresIn: env.ACCESS_TOKEN_EXPIRES_IN as StringValue,
+    jwtid: crypto.randomUUID(),
   });
 };
 
 export const generateRefreshToken = (payload: RefreshTokenPayload): string => {
   return jwt.sign(payload, env.JWT_REFRESH_SECRET, {
     expiresIn: env.REFRESH_TOKEN_EXPIRES_IN as StringValue,
+    jwtid: crypto.randomUUID(),
   });
 };
 

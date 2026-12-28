@@ -201,6 +201,22 @@ export const refresh = async (refreshToken: string) => {
   };
 };
 
+export const getCurrentUser = async (userId: string) => {
+  const user = await findUserById(userId);
+
+  if (!user) {
+    throw new AppError("User no longer exists", 401);
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    isEmailVerified: user.isEmailVerified,
+  };
+};
+
 export const logout = async (refreshToken?: string) => {
   if (!refreshToken) {
     return;
