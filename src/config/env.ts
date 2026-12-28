@@ -7,7 +7,7 @@ const envSchema = z.object({
 
   PORT: z.coerce.number().default(3000),
 
-  MONGODB_URI: z.url(),
+  DATABASE_URL: z.url(),
 
   JWT_ACCESS_SECRET: z.string().min(32),
 

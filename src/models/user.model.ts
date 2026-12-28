@@ -1,47 +1,35 @@
-import { InferSchemaType, model, Schema } from "mongoose";
+import { randomUUID } from "node:crypto";
+import {
+  boolean,
+  datetime,
+  mysqlEnum,
+  mysqlTable,
+  varchar,
+} from "drizzle-orm/mysql-core";
 
-const userSchema = new Schema(
-  {
-    name: {
-      type: String,
-      required: [true, "Name is required"],
-      trim: true,
-      minlength: [3, "Name must be at least 3 characters"],
-      maxlength: [50, "Name cannot exceed 50 characters"],
-    },
+export const users = mysqlTable("users", {
+  id: varchar("id", { length: 36 })
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
 
-    email: {
-      type: String,
-      required: [true, "Email is required"],
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
+  name: varchar("name", { length: 50 }).notNull(),
 
-    password: {
-      type: String,
-      required: [true, "Password is required"],
-      select: false,
-    },
+  email: varchar("email", { length: 255 }).notNull().unique(),
 
-    role: {
-      type: String,
-      enum: ["USER", "ADMIN"],
-      default: "USER",
-    },
+  password: varchar("password", { length: 255 }).notNull(),
 
-    isEmailVerified: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  {
-    timestamps: true,
-  },
-);
+  role: mysqlEnum("role", ["USER", "ADMIN"]).notNull().default("USER"),
 
-userSchema.index({ email: 1 }, { unique: true });
+  isEmailVerified: boolean("is_email_verified").notNull().default(false),
 
-export type UserType = InferSchemaType<typeof userSchema>;
+  createdAt: datetime("created_at", { fsp: 3 })
+    .notNull()
+    .$defaultFn(() => new Date()),
 
-export const UserModel = model("User", userSchema);
+  updatedAt: datetime("updated_at", { fsp: 3 })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date()),
+});
+
+export type UserType = typeof users.$inferSelect;

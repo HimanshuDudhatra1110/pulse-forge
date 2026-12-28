@@ -7,7 +7,7 @@ export const registerSchema = z.object({
     .min(3, "Name must be at least 3 characters")
     .max(50, "Name cannot exceed 50 characters"),
 
-  email: z.email("Invalid email").trim().toLowerCase(),
+  email: z.email("Invalid email").trim().toLowerCase().max(254),
 
   password: z
     .string()

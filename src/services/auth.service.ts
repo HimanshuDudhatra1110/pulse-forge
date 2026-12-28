@@ -156,7 +156,7 @@ export const refresh = async (refreshToken: string) => {
 
   const session = await getSession(payload.sid);
 
-  if (session?.user?.toString() !== payload.userId) {
+  if (session.userId !== payload.userId) {
     throw new AppError("Invalid refresh session", 401);
   }
 

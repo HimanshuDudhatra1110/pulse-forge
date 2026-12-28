@@ -1,9 +1,9 @@
-import { Types } from "mongoose";
+import { randomUUID } from "node:crypto";
 import AppError from "../errors/AppError.js";
-import { RefreshSessionType } from "../models/refreshSession.model.js";
 import {
   createRefreshSession,
   deleteAllRefreshSessionByUser,
+  deleteExpiredRefreshSessions,
   deleteRefreshSessionById,
   findRefreshSessionById,
   updateRefreshSession,
@@ -19,7 +19,7 @@ interface CreateSessionData {
 }
 
 export const generateSessionId = () => {
-  return new Types.ObjectId().toString();
+  return randomUUID();
 };
 
 export const createSession = (data: CreateSessionData) => {
@@ -41,16 +41,14 @@ export const rotateSession = async (
   hashedToken: string,
   expiresAt: Date,
 ) => {
-  const session = await updateRefreshSession(sessionId, {
+  const updated = await updateRefreshSession(sessionId, {
     hashedToken,
     expiresAt,
   });
 
-  if (!session) {
+  if (!updated) {
     throw new AppError("Refresh session not found", 401);
   }
-
-  return session;
 };
 
 export const revokeSession = (sessionId: string) => {
@@ -59,4 +57,8 @@ export const revokeSession = (sessionId: string) => {
 
 export const revokeAllSessions = (userId: string) => {
   return deleteAllRefreshSessionByUser(userId);
+};
+
+export const purgeExpiredSessions = () => {
+  return deleteExpiredRefreshSessions();
 };

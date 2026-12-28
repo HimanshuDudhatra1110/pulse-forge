@@ -1,43 +1,33 @@
-import { InferSchemaType, model, Schema } from "mongoose";
+import { datetime, index, mysqlTable, varchar } from "drizzle-orm/mysql-core";
+import { users } from "./user.model.js";
 
-const refreshSessionSchema = new Schema(
+export const refreshSessions = mysqlTable(
+  "refresh_sessions",
   {
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+    id: varchar("id", { length: 36 }).primaryKey(),
 
-    hashedToken: {
-      type: String,
-      required: true,
-    },
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
 
-    expiresAt: {
-      type: Date,
-      required: true,
-    },
+    hashedToken: varchar("hashed_token", { length: 64 }).notNull(),
 
-    userAgent: {
-      type: String,
-      default: "",
-    },
+    expiresAt: datetime("expires_at", { fsp: 3 }).notNull(),
 
-    ipAddress: {
-      type: String,
-      default: "",
-    },
+    userAgent: varchar("user_agent", { length: 512 }).notNull().default(""),
+
+    ipAddress: varchar("ip_address", { length: 64 }).notNull().default(""),
+
+    createdAt: datetime("created_at", { fsp: 3 })
+      .notNull()
+      .$defaultFn(() => new Date()),
+
+    updatedAt: datetime("updated_at", { fsp: 3 })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdate(() => new Date()),
   },
-  {
-    timestamps: true,
-  },
+  (table) => [index("refresh_sessions_expires_at_idx").on(table.expiresAt)],
 );
 
-refreshSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
-export type RefreshSessionType = InferSchemaType<typeof refreshSessionSchema>;
-
-export const RefreshSessionModel = model(
-  "RefreshSession",
-  refreshSessionSchema,
-);
+export type RefreshSessionType = typeof refreshSessions.$inferSelect;
