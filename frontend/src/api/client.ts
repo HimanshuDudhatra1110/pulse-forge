@@ -15,7 +15,12 @@ export class ApiError extends Error {
   readonly fields: Record<string, string>;
 
   constructor(status: number, body: ErrorBody) {
-    super(body.message ?? "Something went wrong. Please try again.");
+    // "Validation failed" alone says nothing, so the first problem is used.
+    super(
+      body.errors?.[0]?.message ??
+        body.message ??
+        "Something went wrong. Please try again.",
+    );
     this.status = status;
     this.code = body.code ?? "UNKNOWN";
     this.action = body.action;
@@ -25,7 +30,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 // The tokens are httpOnly cookies: the browser attaches them, and this code
 // never sees them.
@@ -36,6 +41,10 @@ const send = async <T>(method: Method, path: string, body?: unknown): Promise<T>
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     }),
+  }).catch(() => {
+    throw new ApiError(0, {
+      message: "Could not reach the server. Check your connection.",
+    });
   });
   const data = await response.json().catch(() => ({}));
 

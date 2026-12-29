@@ -21,6 +21,7 @@ export const startTestApp = async (settings: Record<string, string> = {}) => {
     REFRESH_TOKEN_EXPIRES_IN: "30d",
     CLIENT_URL: "http://localhost:5173",
     AUTH_RATE_LIMIT: "1000",
+    SECRETS_KEY: randomBytes(32).toString("hex"),
     ...settings,
   });
 
@@ -98,6 +99,7 @@ export class Browser {
   get = (path: string) => this.request("GET", path);
   post = (path: string, body?: unknown) => this.request("POST", path, body);
   patch = (path: string, body?: unknown) => this.request("PATCH", path, body);
+  put = (path: string, body?: unknown) => this.request("PUT", path, body);
   delete = (path: string) => this.request("DELETE", path);
 }
 
@@ -123,5 +125,7 @@ export const hasInternalId = (value: unknown): boolean =>
   value !== null &&
   Object.entries(value).some(
     ([key, child]) =>
-      /^(id|userId|projectId|deviceId)$/.test(key) || hasInternalId(child),
+      /^(id|userId|projectId|deviceId|serverId_|reportId|apiSecret|apiTokenHash)$/.test(
+        key,
+      ) || hasInternalId(child),
   );

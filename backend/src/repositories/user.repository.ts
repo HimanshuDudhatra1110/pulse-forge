@@ -37,3 +37,8 @@ export const createUser = async (data: {
 
   return user;
 };
+
+export const setUserRole = async (email: string, role: "USER" | "ADMIN") => {
+  const [result] = await db.update(users).set({ role }).where(eq(users.email, email));
+  return result.affectedRows > 0;
+};

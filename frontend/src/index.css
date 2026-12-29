@@ -23,11 +23,11 @@
   --border: oklch(0.915 0.006 260);
   --input: oklch(0.89 0.008 260);
   --ring: oklch(0.62 0.11 166);
-  --chart-1: oklch(0.6 0.13 166);
-  --chart-2: oklch(0.6 0.12 230);
-  --chart-3: oklch(0.7 0.14 75);
-  --chart-4: oklch(0.6 0.17 300);
-  --chart-5: oklch(0.6 0.19 20);
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
   --sidebar: oklch(0.975 0.003 255);
   --sidebar-foreground: oklch(0.24 0.012 260);
   --sidebar-primary: var(--primary);
@@ -39,6 +39,11 @@
 }
 
 .dark {
+  --chart-5: #e24d8b;
+  --chart-4: #d28e05;
+  --chart-3: #00a888;
+  --chart-2: #e76624;
+  --chart-1: #338ced;
   --background: oklch(0.16 0.008 260);
   --foreground: oklch(0.95 0.004 260);
   --card: oklch(0.195 0.01 260);
@@ -117,4 +122,28 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* The template editor shows headings, lists and links as an email would. */
+.rich-email .jodit-wysiwyg h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.rich-email .jodit-wysiwyg h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.rich-email .jodit-wysiwyg ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.rich-email .jodit-wysiwyg ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.rich-email .jodit-wysiwyg a {
+  text-decoration: underline;
+}
+.rich-email .jodit-wysiwyg p {
+  min-height: 1.4em;
 }

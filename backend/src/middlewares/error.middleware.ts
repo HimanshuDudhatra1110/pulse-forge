@@ -8,8 +8,11 @@ const errorMiddleware = (
   err: Error,
   _req: Request,
   res: Response,
-  _next: NextFunction,
+  next: NextFunction,
 ) => {
+  // Too late to answer; Express closes the connection.
+  if (res.headersSent) return next(err);
+
   if (err instanceof ZodError) {
     return res.status(400).json({
       message: "Validation failed",

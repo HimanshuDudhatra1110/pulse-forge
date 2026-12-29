@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import routes from "./routes/index.js";
+import ingestRoutes from "./routes/ingest.routes.js";
 
 const app = express();
 
@@ -15,6 +16,8 @@ app.set("trust proxy", "loopback");
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+// Before the small body limit below: reports can be up to 1 MB.
+app.use("/api/v1/ingest", ingestRoutes);
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 

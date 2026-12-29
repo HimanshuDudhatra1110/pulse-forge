@@ -23,7 +23,10 @@ npm run dev          npm test             npm run type-check
 npm run lint         npm run format       npm run build && npm start
 npm run db:generate  # after changing a model
 npm run db:migrate   # apply migrations
+npm run admin:grant -- email [--revoke]   # platform admin
 ```
+
+`tests/agent.ts` does what the real agent does, so tests can post reports.
 
 Tests need MySQL on `127.0.0.1:3306` (root, no password; override with
 `TEST_DATABASE_SERVER`). Each file creates and drops its own database.
@@ -65,10 +68,60 @@ Every project action starts with `requireMembership` or `requireOwner`
 (`services/project.service.ts`). Outsiders get 404, not 403. A project always
 keeps at least one owner. Members are added by the email of an existing account.
 
+## Servers
+
+Same shape as projects: `requireServerMember` (404) or `requireServerOwner` (403)
+in `services/server.service.ts`; a server keeps at least one owner.
+
+- The agent's token is stored as a SHA-256 hash; its encryption secret is sealed
+  with `SECRETS_KEY`. Both are returned once, on create and on rotate.
+- `POST /api/v1/ingest/:serverPid` is for the agent: Bearer token, AES-256-GCM body,
+  4 MB limit, its own `{ ok, error }` answers. **Deployed agents depend on this
+  protocol; keep requests and the meaning of 2xx as they are.** The token is checked
+  before the body is read. It is mounted in `app.ts` before the 100 kB parser.
+- **Never refuse for good.** The agent sends its oldest report first and retries it
+  until it gets a 2xx. Anything that can never be stored (more than 24 h off, too
+  large, not JSON, server disabled) is answered `200 { ok, discarded }`. 401, 422
+  and 5xx are only for what can still be fixed.
+- A report's raw JSON is kept gzipped; the charted numbers are also columns.
+- In a one-table `select`, Drizzle writes columns in `sql` without their table name.
+  A correlated subquery must name the tables itself (see `listReports`).
+
+## Alerts
+
+`services/monitor.service.ts` runs every minute in the API process (**one process
+only**): silent servers, then each rule in `services/alerts/engine.ts`. Rules, their
+limits and wording are all in `services/alerts/rules.ts`. Every rule is off until a
+server owner switches it on.
+
+- Rules judge only reports that arrived soon after they were collected, so a backlog
+  raises no alerts. A slow server clock is allowed for, up to an hour.
+- Disabling a server closes its open incidents. Removing a member also removes
+  their address from the server's alert list.
+- The general alert emails hold both `{{files}}` and `{{logins}}`; the one that does
+  not apply is empty.
+
+Emails are templates in the database (`services/email/`), seeded at startup. Values
+are escaped except the ready-made tables; templates are cleaned with `sanitize-html`
+on save. Without `SMTP_HOST`, nothing is sent; in development each email is saved
+to `storage/mail/`.
+
+## Known limits
+
+- A failed email is logged and not retried, and is sent inside the monitor run, so a
+  slow mail server delays the other servers' checks.
+- Alerts have no hysteresis: a value hovering at a limit can fire and recover often.
+- Two sign-ins from one device at the same instant can leave two sessions.
+
+## Platform admin
+
+`users.role = 'ADMIN'`, checked in the database on every `/api/admin` request.
+
 ## Routes (all under `/api`)
 
 ```
 GET    /health
+POST   /v1/ingest/:serverPid                      (agent only)
 POST   /auth/register | login | refresh | logout
 GET    /auth/me | sessions
 DELETE /auth/sessions/:sessionPid
@@ -76,4 +129,14 @@ GET    /projects                  POST /projects
 GET    /projects/:projectPid      PATCH, DELETE the same
 GET    /projects/:projectPid/members      POST the same
 DELETE /projects/:projectPid/members/:userPid
+GET    /servers                   POST /servers
+GET    /servers/:serverPid        PATCH, DELETE the same
+POST   /servers/:serverPid/credentials
+GET    /servers/:serverPid/members        POST the same; DELETE .../:userPid
+POST   /servers/:serverPid/projects       DELETE .../:projectPid
+GET    /servers/:serverPid/metrics | reports | reports/:reportPid
+GET    /servers/:serverPid/file-events | ssh-logins
+GET    /servers/:serverPid/alert-rules    PUT the same
+GET    /alerts | /alerts/:alertPid
+       /admin/email-templates ...         /admin/email, /admin/email/test
 ```

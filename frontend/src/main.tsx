@@ -15,7 +15,8 @@ const queryClient = new QueryClient({
       staleTime: 30 * 1000,
       // Retrying cannot fix a 4xx.
       retry: (count, error) =>
-        !(error instanceof ApiError && error.status < 500) && count < 2,
+        !(error instanceof ApiError && error.status >= 400 && error.status < 500) &&
+        count < 2,
     },
   },
 });

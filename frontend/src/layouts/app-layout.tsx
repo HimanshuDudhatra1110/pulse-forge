@@ -13,7 +13,8 @@ export function AppLayout() {
   const location = useLocation();
 
   if (isPending) return <Loading />;
-  if (error) {
+  // A failed background refresh keeps the page, and what was typed in it.
+  if (error && user === undefined) {
     return (
       <div className="mx-auto max-w-md p-8">
         <ErrorMessage error={error} />

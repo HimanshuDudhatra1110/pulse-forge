@@ -11,10 +11,15 @@ PLAN.md     product proposal, not approved; written before this layout
 
 ## Where it stands
 
-Built: sign-up and sign-in, sessions and devices, projects and members, and the
-admin panel for them.
+Built: sign-up and sign-in, sessions and devices, projects and members, server
+monitoring (reports from an agent, charts, file changes, SSH logins, alert rules,
+alert emails, an email template editor), and the admin panel for all of it.
 
-Not built: monitors, the check worker, incidents, alerts, status pages, servers.
+Not built: API monitors, scheduled-job checks, incidents, status pages.
+
+The server part was ported from the owner's PHP app "server-health". The agent is
+the owner's Bash script, kept outside this repository; it does not yet send SSH
+logins, so that screen and alert stay empty until it does.
 
 ## Run it
 
@@ -26,7 +31,9 @@ cd frontend && npm install && npm run dev                         # http://local
 ```
 
 A new machine also needs the `pulseforge` database created and `backend/.env`
-filled in from `backend/.env.example`.
+filled in from `backend/.env.example` (`SECRETS_KEY` is required). To become the
+platform admin, sign up and then run
+`cd backend && npm run admin:grant -- you@example.com`.
 
 ## Rules for the whole repository
 
@@ -46,5 +53,9 @@ filled in from `backend/.env.example`.
 - **No database query to authenticate a request.** Logged-out sessions are held in
   memory, so logout still takes effect at once.
 - **Sessions and devices** are stored, so users can see and end each sign-in.
-- **Tenants:** projects (built), with several members. Servers are a second kind of
-  tenant; wait for the owner's reference before designing them.
+- **Tenants:** projects and servers, each with its own members. A server hosts
+  several projects; a project runs on at most one server.
+- **Being in a linked project shows nothing about the server.** Only server members
+  see it. Linking needs ownership of both.
+- **Agent keys** are one pair per server.
+- **Email templates** are edited by a platform admin only.

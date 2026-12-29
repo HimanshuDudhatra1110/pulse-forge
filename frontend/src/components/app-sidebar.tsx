@@ -1,11 +1,14 @@
 import {
   ActivityIcon,
+  BellIcon,
   CheckIcon,
   ChevronsUpDownIcon,
   FolderKanbanIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   type LucideIcon,
+  MailIcon,
+  MailsIcon,
   MonitorSmartphoneIcon,
   PlusIcon,
   ServerIcon,
@@ -46,6 +49,8 @@ import {
 import { initials } from "@/lib/format";
 import { readLastProject } from "@/lib/last-project";
 
+const NESTED = new Set(["/servers", "/admin/email-templates"]);
+
 function NavItem({
   to,
   icon: Icon,
@@ -57,9 +62,12 @@ function NavItem({
 }) {
   const { pathname } = useLocation();
 
+  // A section stays highlighted on the pages inside it.
+  const active = pathname === to || (NESTED.has(to) && pathname.startsWith(`${to}/`));
+
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={pathname === to} tooltip={label}>
+      <SidebarMenuButton asChild isActive={active} tooltip={label}>
         <Link to={to}>
           <Icon />
           <span>{label}</span>
@@ -155,7 +163,6 @@ export function AppSidebar({ user }: { user: User }) {
               <SidebarMenu>
                 <NavItem to={base} icon={LayoutDashboardIcon} label="Overview" />
                 <ComingSoon icon={ActivityIcon} label="Monitors" />
-                <ComingSoon icon={ServerIcon} label="Servers" />
                 <NavItem to={`${base}/members`} icon={UsersIcon} label="Members" />
                 <NavItem to={`${base}/settings`} icon={SettingsIcon} label="Settings" />
               </SidebarMenu>
@@ -167,6 +174,8 @@ export function AppSidebar({ user }: { user: User }) {
           <SidebarGroupContent>
             <SidebarMenu>
               <NavItem to="/projects" icon={FolderKanbanIcon} label="All projects" />
+              <NavItem to="/servers" icon={ServerIcon} label="Servers" />
+              <NavItem to="/alerts" icon={BellIcon} label="Alerts" />
               <NavItem
                 to="/account/sessions"
                 icon={MonitorSmartphoneIcon}
@@ -175,6 +184,21 @@ export function AppSidebar({ user }: { user: User }) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {user.role === "ADMIN" && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <NavItem
+                  to="/admin/email-templates"
+                  icon={MailsIcon}
+                  label="Email templates"
+                />
+                <NavItem to="/admin/email" icon={MailIcon} label="Email sending" />
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

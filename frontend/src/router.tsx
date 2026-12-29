@@ -1,8 +1,13 @@
 import { createBrowserRouter } from "react-router";
-
+import { AdminLayout } from "@/layouts/admin-layout";
 import { AppLayout } from "@/layouts/app-layout";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { ProjectLayout } from "@/layouts/project-layout";
+import { ServerLayout } from "@/layouts/server-layout";
+import { EmailSettingsPage } from "@/pages/admin/email-settings";
+import { EmailTemplatesPage } from "@/pages/admin/email-templates";
+import { AlertsPage } from "@/pages/alerts";
+import { CrashPage } from "@/pages/crash";
 import { HomePage } from "@/pages/home";
 import { LoginPage } from "@/pages/login";
 import { MembersPage } from "@/pages/members";
@@ -11,32 +16,80 @@ import { OverviewPage } from "@/pages/overview";
 import { ProjectSettingsPage } from "@/pages/project-settings";
 import { ProjectsPage } from "@/pages/projects";
 import { RegisterPage } from "@/pages/register";
+import { ServerAlertSettingsPage } from "@/pages/server/alert-settings";
+import { ServerEntriesPage } from "@/pages/server/entries";
+import { ServerFileChangesPage } from "@/pages/server/file-changes";
+import { ServerMembersPage } from "@/pages/server/members";
+import { ServerSettingsPage } from "@/pages/server/settings";
+import { ServerSshLoginsPage } from "@/pages/server/ssh-logins";
+import { ServersPage } from "@/pages/servers";
 import { SessionsPage } from "@/pages/sessions";
 
 export const router = createBrowserRouter([
   {
-    element: <AuthLayout />,
+    errorElement: <CrashPage />,
     children: [
-      { path: "/login", element: <LoginPage /> },
-      { path: "/register", element: <RegisterPage /> },
-    ],
-  },
-  {
-    element: <AppLayout />,
-    children: [
-      { path: "/", element: <HomePage /> },
-      { path: "/projects", element: <ProjectsPage /> },
       {
-        path: "/projects/:projectPid",
-        element: <ProjectLayout />,
+        element: <AuthLayout />,
         children: [
-          { index: true, element: <OverviewPage /> },
-          { path: "members", element: <MembersPage /> },
-          { path: "settings", element: <ProjectSettingsPage /> },
+          { path: "/login", element: <LoginPage /> },
+          { path: "/register", element: <RegisterPage /> },
         ],
       },
-      { path: "/account/sessions", element: <SessionsPage /> },
-      { path: "*", element: <NotFoundPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: "/", element: <HomePage /> },
+          { path: "/projects", element: <ProjectsPage /> },
+          {
+            path: "/projects/:projectPid",
+            element: <ProjectLayout />,
+            children: [
+              { index: true, element: <OverviewPage /> },
+              { path: "members", element: <MembersPage /> },
+              { path: "settings", element: <ProjectSettingsPage /> },
+            ],
+          },
+          { path: "/servers", element: <ServersPage /> },
+          {
+            path: "/servers/:serverPid",
+            element: <ServerLayout />,
+            children: [
+              {
+                index: true,
+                // Holds the charts, so it is loaded when first opened.
+                lazy: async () => ({
+                  Component: (await import("@/pages/server/overview")).ServerOverviewPage,
+                }),
+              },
+              { path: "entries", element: <ServerEntriesPage /> },
+              { path: "files", element: <ServerFileChangesPage /> },
+              { path: "ssh", element: <ServerSshLoginsPage /> },
+              { path: "alerts", element: <ServerAlertSettingsPage /> },
+              { path: "members", element: <ServerMembersPage /> },
+              { path: "settings", element: <ServerSettingsPage /> },
+            ],
+          },
+          { path: "/alerts", element: <AlertsPage /> },
+          {
+            path: "/admin",
+            element: <AdminLayout />,
+            children: [
+              { path: "email-templates", element: <EmailTemplatesPage /> },
+              {
+                path: "email-templates/:templatePid",
+                lazy: async () => ({
+                  Component: (await import("@/pages/admin/email-template"))
+                    .EmailTemplatePage,
+                }),
+              },
+              { path: "email", element: <EmailSettingsPage /> },
+            ],
+          },
+          { path: "/account/sessions", element: <SessionsPage /> },
+          { path: "*", element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]);

@@ -9,6 +9,10 @@ const duration = (fallback: string) =>
     .prefault(fallback)
     .transform(toSeconds);
 
+// An empty line in .env counts as not set.
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(3000),
@@ -17,9 +21,32 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   ACCESS_TOKEN_EXPIRES_IN: duration("5h"),
   REFRESH_TOKEN_EXPIRES_IN: duration("30d"),
-  CLIENT_URL: z.url(),
+  // Without a trailing slash: browsers send the origin without one.
+  CLIENT_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
   // Attempts allowed per IP address in 15 minutes on sign-in and sign-up.
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+
+  // Encrypts the agents' secrets in the database. Changing it means every
+  // server needs new credentials.
+  SECRETS_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, "Use 64 hexadecimal characters"),
+  // Address the agents post to, when it differs from CLIENT_URL.
+  PUBLIC_API_URL: optional(z.url()),
+
+  // A server is "offline" after this long without a report.
+  OFFLINE_MINUTES: z.coerce.number().int().min(1).max(60).default(3),
+  REPORT_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+
+  // Outgoing email. Without SMTP_HOST emails are written to storage/mail.
+  SMTP_HOST: optional(z.string()),
+  SMTP_PORT: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.coerce.number().int().positive().default(587),
+  ),
+  SMTP_SECURE: z.enum(["starttls", "ssl", "none"]).default("starttls"),
+  SMTP_USER: optional(z.string()),
+  SMTP_PASSWORD: optional(z.string()),
+  SMTP_FROM: z.string().default("alerts@pulseforge.localhost"),
+  SMTP_FROM_NAME: z.string().default("PulseForge"),
 });
 
 export const env = envSchema.parse(process.env);

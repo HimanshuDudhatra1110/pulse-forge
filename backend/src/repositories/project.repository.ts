@@ -67,3 +67,24 @@ export const renameProject = async (projectId: number, name: string) => {
 export const deleteProject = async (projectId: number) => {
   await db.delete(projects).where(eq(projects.id, projectId));
 };
+
+export const listProjectsOnServer = (serverId: number) =>
+  db
+    .select({ pid: projects.pid, name: projects.name })
+    .from(projects)
+    .where(eq(projects.serverId, serverId))
+    .orderBy(asc(projects.name));
+
+export const setProjectServer = async (projectId: number, serverId: number | null) => {
+  await db.update(projects).set({ serverId }).where(eq(projects.id, projectId));
+};
+
+// True if the project ran on this server and has been taken off it.
+export const removeProjectFromServer = async (projectPid: string, serverId: number) => {
+  const [result] = await db
+    .update(projects)
+    .set({ serverId: null })
+    .where(and(eq(projects.pid, projectPid), eq(projects.serverId, serverId)));
+
+  return result.affectedRows > 0;
+};

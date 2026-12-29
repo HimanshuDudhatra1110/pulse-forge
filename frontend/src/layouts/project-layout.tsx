@@ -2,6 +2,7 @@ import { SearchXIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
+import { ApiError } from "@/api/client";
 import { useProject } from "@/api/queries";
 import type { Project } from "@/api/types";
 import { EmptyState, Loading } from "@/components/common";
@@ -18,7 +19,8 @@ export function ProjectLayout() {
   }, [project]);
 
   if (isPending) return <Loading />;
-  if (error) {
+  // A failed refresh keeps the page; "not found" means access is gone.
+  if (!project || (error instanceof ApiError && error.status === 404)) {
     return (
       <EmptyState
         icon={SearchXIcon}

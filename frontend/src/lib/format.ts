@@ -20,3 +20,37 @@ export const initials = (name: string) =>
 
 export const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Something went wrong. Please try again.";
+
+const dateTime = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+export const formatDateTime = (value: string | number | Date) =>
+  dateTime.format(new Date(value));
+
+const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+export const formatNumber = (value: number) => number.format(value);
+
+export const formatPercent = (value: number | null | undefined) =>
+  value === null || value === undefined ? "–" : `${number.format(value)}%`;
+
+export const formatBytes = (bytes: number) => {
+  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+  const power = Math.min(
+    units.length - 1,
+    Math.floor(Math.log(Math.max(1, bytes)) / Math.log(1024)),
+  );
+  return `${number.format(bytes / 1024 ** power)} ${units[power]}`;
+};
+
+export const formatUptime = (seconds: number | null | undefined) => {
+  if (seconds === null || seconds === undefined) return "–";
+  const days = Math.floor(seconds / 86_400);
+  const hours = Math.floor((seconds % 86_400) / 3600);
+  if (days) return `${days}d ${hours}h`;
+  return `${hours}h ${Math.floor((seconds % 3600) / 60)}m`;
+};
