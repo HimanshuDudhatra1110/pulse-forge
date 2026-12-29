@@ -8,6 +8,7 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
   role: mysqlEnum("role", ["USER", "ADMIN"]).notNull().default("USER"),
+  status: mysqlEnum("status", ["active", "disabled"]).notNull().default("active"),
   isEmailVerified: boolean("is_email_verified").notNull().default(false),
   ...timestamps(),
 });

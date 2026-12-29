@@ -1,11 +1,11 @@
 import type { Request, Response } from "express";
-
 import { endSession, getSessions } from "../services/session.service.js";
 import { clearAuthCookies } from "../utils/cookies.js";
 import { getAuth } from "../utils/request.js";
+import { pageSchema } from "../validators/page.validator.js";
 
 export const listSessionsController = async (req: Request, res: Response) => {
-  res.json({ sessions: await getSessions(getAuth(req)) });
+  res.json(await getSessions(getAuth(req), pageSchema.parse(req.query)));
 };
 
 export const revokeSessionController = async (

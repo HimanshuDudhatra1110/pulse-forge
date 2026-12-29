@@ -90,3 +90,17 @@ export const request = async <T>(
     throw error;
   }
 };
+
+// Pickers need every row, so this walks through all the pages of a list.
+export const requestAll = async <T>(path: string, key: string) => {
+  const rows: T[] = [];
+
+  for (let page = 1; ; page++) {
+    const body = await request<Record<string, unknown>>(
+      "GET",
+      `${path}?perPage=100&page=${page}`,
+    );
+    rows.push(...(body[key] as T[]));
+    if (page >= (body.pages as number)) return rows;
+  }
+};

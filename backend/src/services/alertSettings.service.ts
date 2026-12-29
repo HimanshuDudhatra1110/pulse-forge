@@ -6,6 +6,7 @@ import {
   listAlertsForUser,
   replaceRuleSettings,
 } from "../repositories/alert.repository.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import {
   getRule,
   type RuleKey,
@@ -110,13 +111,10 @@ export const saveAlertRules = async (
 export const getAlerts = async (
   userPid: string,
   serverPid: string | undefined,
-  { page, perPage }: { page: number; perPage: number },
+  page: Page,
 ) => {
-  const { rows, total } = await listAlertsForUser(userPid, serverPid, {
-    limit: perPage,
-    offset: (page - 1) * perPage,
-  });
-  return { rows, total, page, pages: Math.max(1, Math.ceil(total / perPage)) };
+  const { rows, total } = await listAlertsForUser(userPid, serverPid, toWindow(page));
+  return { rows, ...pageMeta(total, page) };
 };
 
 export const getAlert = async (userPid: string, alertPid: string) => {

@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import AppError from "../errors/AppError.js";
 import type { EmailTemplate } from "../models/emailTemplate.model.js";
 import {
@@ -12,6 +11,7 @@ import {
   updateTemplate,
 } from "../repositories/emailTemplate.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { getRule, isRuleKey, type RuleKey, ruleKeys } from "./alerts/rules.js";
 import {
   DEFAULT_TEMPLATES,
@@ -105,7 +105,16 @@ const requireTemplate = async (pid: string) => {
   return template;
 };
 
-export const getTemplates = async () => (await listTemplates()).map(toPublic);
+// The list is small and bounded, so it is cut into pages here.
+export const getTemplates = async (page: Page) => {
+  const all = await listTemplates();
+  const { limit, offset } = toWindow(page);
+
+  return {
+    templates: all.slice(offset, offset + limit).map(toPublic),
+    ...pageMeta(all.length, page),
+  };
+};
 
 export const getEvents = () => ({
   events: Object.entries(EMAIL_EVENTS).map(([key, event]) => ({ key, ...event })),

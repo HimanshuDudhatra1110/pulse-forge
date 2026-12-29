@@ -31,6 +31,9 @@ change it), so cookies work without CORS.
 - URLs and keys use `pid`.
 - Show only real data. Unbuilt areas say "Soon".
 - Every destructive action goes through `ConfirmAction`.
+- Every list table uses `DataTable` (one layout, with the pager). Lists are paged by
+  the server, 50 at a time; pickers that need every row use `requestAll`.
+- Pages fill the width with small margins.
 - Forms and detail views open in `SidePanel` (slides in from the right), not in a
   popup. Only yes/no confirmations are popups.
 - Show a query's error page only when there is no data (or on 404): a failed
@@ -51,5 +54,6 @@ change it), so cookies work without CORS.
 
 Routes: `/login`, `/register`, `/projects`, `/projects/:projectPid` (and
 `/members`, `/settings`), `/servers`, `/servers/:serverPid` (and `/entries`, `/files`,
-`/ssh`, `/alerts`, `/members`, `/settings`), `/alerts`, `/admin/email-templates`
+`/ssh`, `/alerts`, `/members`, `/settings`), `/alerts`, `/admin/users`,
+`/admin/email-templates`
 (and `/:templatePid`), `/admin/email`, `/account/sessions`.

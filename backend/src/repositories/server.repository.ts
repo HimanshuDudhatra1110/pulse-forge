@@ -1,9 +1,9 @@
 import { and, asc, count, eq, ne } from "drizzle-orm";
-
 import { db } from "../config/database.js";
 import { type Server, servers } from "../models/server.model.js";
 import { serverMembers } from "../models/serverMember.model.js";
 import { users } from "../models/user.model.js";
+import type { Window } from "../utils/pagination.js";
 import { insertWithPid, PID_LENGTH } from "../utils/pid.js";
 
 export type ServerChanges = Partial<typeof servers.$inferInsert>;
@@ -20,14 +20,28 @@ export const findServerMembership = async (userPid: string, serverPid: string) =
   return membership;
 };
 
-export const listServersForUser = (userPid: string) =>
-  db
+export const listServersForUser = (userPid: string, window?: Window) => {
+  const query = db
     .select({ role: serverMembers.role, server: servers })
     .from(serverMembers)
     .innerJoin(users, eq(users.id, serverMembers.userId))
     .innerJoin(servers, eq(servers.id, serverMembers.serverId))
     .where(eq(users.pid, userPid))
-    .orderBy(asc(servers.createdAt), asc(servers.id));
+    .orderBy(asc(servers.createdAt), asc(servers.id))
+    .$dynamic();
+
+  return window ? query.limit(window.limit).offset(window.offset) : query;
+};
+
+export const countServersForUser = async (userPid: string) => {
+  const [row] = await db
+    .select({ total: count() })
+    .from(serverMembers)
+    .innerJoin(users, eq(users.id, serverMembers.userId))
+    .where(eq(users.pid, userPid));
+
+  return row?.total ?? 0;
+};
 
 export const countServersOwnedBy = async (userId: number) => {
   const [row] = await db
@@ -68,3 +82,6 @@ export const findServerByPid = async (serverPid: string): Promise<Server | undef
 
 export const listActiveServers = () =>
   db.select().from(servers).where(ne(servers.status, "disabled"));
+
+export const listAlertRecipients = () =>
+  db.select({ id: servers.id, alertEmails: servers.alertEmails }).from(servers);

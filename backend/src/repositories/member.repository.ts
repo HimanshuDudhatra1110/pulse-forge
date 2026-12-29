@@ -1,11 +1,11 @@
-import { and, asc, eq } from "drizzle-orm";
-
+import { and, asc, count, eq } from "drizzle-orm";
 import { db } from "../config/database.js";
 import { type ProjectRole, projectMembers } from "../models/projectMember.model.js";
 import { users } from "../models/user.model.js";
+import type { Window } from "../utils/pagination.js";
 
-export const listMembers = (projectId: number) =>
-  db
+export const listMembers = (projectId: number, window?: Window) => {
+  const query = db
     .select({
       pid: users.pid,
       name: users.name,
@@ -16,7 +16,20 @@ export const listMembers = (projectId: number) =>
     .from(projectMembers)
     .innerJoin(users, eq(users.id, projectMembers.userId))
     .where(eq(projectMembers.projectId, projectId))
-    .orderBy(asc(projectMembers.createdAt), asc(projectMembers.id));
+    .orderBy(asc(projectMembers.createdAt), asc(projectMembers.id))
+    .$dynamic();
+
+  return window ? query.limit(window.limit).offset(window.offset) : query;
+};
+
+export const countMembers = async (projectId: number) => {
+  const [row] = await db
+    .select({ total: count() })
+    .from(projectMembers)
+    .where(eq(projectMembers.projectId, projectId));
+
+  return row?.total ?? 0;
+};
 
 export const addMember = async (projectId: number, userId: number, role: ProjectRole) => {
   await db.insert(projectMembers).values({ projectId, userId, role });

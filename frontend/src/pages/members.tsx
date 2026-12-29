@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { useAddMember, useMembers, useRemoveMember } from "@/api/queries";
@@ -7,7 +8,8 @@ import { useCurrentProject } from "@/layouts/project-layout";
 
 export function MembersPage() {
   const project = useCurrentProject();
-  const { data: members, isPending, error } = useMembers(project.pid);
+  const [page, setPage] = useState(1);
+  const { data, isPending, error } = useMembers(project.pid, page);
   const add = useAddMember(project.pid);
   const remove = useRemoveMember(project.pid);
   const navigate = useNavigate();
@@ -26,7 +28,8 @@ export function MembersPage() {
       <MembersPanel
         noun="project"
         isOwner={isOwner}
-        members={members}
+        data={data}
+        onPage={setPage}
         isPending={isPending}
         error={error ?? remove.error}
         add={add}

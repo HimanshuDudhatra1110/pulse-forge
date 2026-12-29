@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-
 import type { ServerRole } from "../models/serverMember.model.js";
 import {
   createServer,
@@ -17,13 +16,14 @@ import {
   removeServerMember,
 } from "../services/serverMember.service.js";
 import { getAuth } from "../utils/request.js";
+import { pageSchema } from "../validators/page.validator.js";
 
 type ServerRequest = Request<{ serverPid: string }>;
 type MemberRequest = Request<{ serverPid: string; userPid: string }>;
 type ProjectRequest = Request<{ serverPid: string; projectPid: string }>;
 
 export const listServersController = async (req: Request, res: Response) => {
-  res.json({ servers: await getServers(getAuth(req).userPid) });
+  res.json(await getServers(getAuth(req).userPid, pageSchema.parse(req.query)));
 };
 
 export const createServerController = async (req: Request, res: Response) => {
@@ -64,8 +64,8 @@ export const unlinkProjectController = async (req: ProjectRequest, res: Response
 };
 
 export const listServerMembersController = async (req: ServerRequest, res: Response) => {
-  const members = await getServerMembers(getAuth(req).userPid, req.params.serverPid);
-  res.json({ members });
+  const page = pageSchema.parse(req.query);
+  res.json(await getServerMembers(getAuth(req).userPid, req.params.serverPid, page));
 };
 
 export const addServerMemberController = async (

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-
 import { env } from "../config/env.js";
 import AppError from "../errors/AppError.js";
 import { saveDevice, updateDevice } from "../repositories/device.repository.js";
 import {
+  countActiveSessions,
   createSession,
   deleteDeadSessions,
   findActiveSession,
@@ -13,6 +13,7 @@ import {
   touchSession,
 } from "../repositories/session.repository.js";
 import { findUserByPid } from "../repositories/user.repository.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import type { ClientInfo } from "../utils/request.js";
 import { describeDevice, hashDeviceKey, resolveDeviceKey } from "./device.service.js";
 import { forgetExpiredRevocations, rememberRevoked } from "./revocation.service.js";
@@ -121,14 +122,17 @@ const requireUser = async (userPid: string) => {
   return user;
 };
 
-export const getSessions = async ({ userPid, sessionPid }: AuthContext) => {
+export const getSessions = async ({ userPid, sessionPid }: AuthContext, page: Page) => {
   const user = await requireUser(userPid);
-  const sessions = await listActiveSessions(user.id);
+  const sessions = await listActiveSessions(user.id, toWindow(page));
 
-  return sessions.map((session) => ({
-    ...session,
-    current: session.pid === sessionPid,
-  }));
+  return {
+    sessions: sessions.map((session) => ({
+      ...session,
+      current: session.pid === sessionPid,
+    })),
+    ...pageMeta(await countActiveSessions(user.id), page),
+  };
 };
 
 export const endSession = async ({ userPid }: AuthContext, sessionPid: string) => {
@@ -136,6 +140,12 @@ export const endSession = async ({ userPid }: AuthContext, sessionPid: string) =
 
   if (!(await revoke(sessionPid, user.id))) {
     throw new AppError(404, "NOT_FOUND", "Session not found");
+  }
+};
+
+export const endAllSessions = async (userId: number, exceptPid?: string) => {
+  for (const session of await listActiveSessions(userId)) {
+    if (session.pid !== exceptPid) await revoke(session.pid, userId);
   }
 };
 

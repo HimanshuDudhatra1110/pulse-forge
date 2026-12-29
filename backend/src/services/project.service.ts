@@ -1,5 +1,6 @@
 import AppError from "../errors/AppError.js";
 import {
+  countProjectsForUser,
   createProjectWithOwner,
   deleteProject,
   findMembership,
@@ -7,6 +8,7 @@ import {
   renameProject,
 } from "../repositories/project.repository.js";
 import { findUserByPid } from "../repositories/user.repository.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 
 // Every project action starts here. Outsiders are told the project does not
 // exist, so a pid cannot be used to probe for other people's projects.
@@ -26,7 +28,10 @@ export const requireOwner = async (userPid: string, projectPid: string) => {
   return membership;
 };
 
-export const getProjects = (userPid: string) => listProjectsForUser(userPid);
+export const getProjects = async (userPid: string, page: Page) => ({
+  projects: await listProjectsForUser(userPid, toWindow(page)),
+  ...pageMeta(await countProjectsForUser(userPid), page),
+});
 
 export const getProject = async (userPid: string, projectPid: string) => {
   const { project, role } = await requireMembership(userPid, projectPid);

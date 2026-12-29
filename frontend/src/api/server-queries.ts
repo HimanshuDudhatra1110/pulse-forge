@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { request } from "./client";
+import { request, requestAll } from "./client";
 import type {
   AlertRow,
   AlertRule,
@@ -22,7 +22,7 @@ import type {
   ServerSummary,
   SshLoginRow,
 } from "./server-types";
-import type { User } from "./types";
+import type { PageMeta, User } from "./types";
 
 // Agents report once a minute, so this is as fresh as the data gets.
 const LIVE = 30_000;
@@ -30,6 +30,8 @@ const LIVE = 30_000;
 export const serverKeys = {
   all: ["servers"] as const,
   one: (pid: string) => ["servers", pid] as const,
+  pages: (page?: number) =>
+    page ? (["servers", "page", page] as const) : (["servers", "page"] as const),
   data: (pid: string, what: string, query = "") => ["servers", pid, what, query] as const,
   alerts: (query: string) => ["alerts", query] as const,
 };
@@ -41,11 +43,20 @@ const toQuery = (values: Record<string, string | number | undefined>) =>
     ),
   ).toString();
 
+// All of them, for pickers.
 export const useServers = () =>
   useQuery({
     queryKey: serverKeys.all,
-    queryFn: async () =>
-      (await request<{ servers: ServerSummary[] }>("GET", "/servers")).servers,
+    queryFn: () => requestAll<ServerSummary>("/servers", "servers"),
+    refetchInterval: LIVE,
+  });
+
+export const useServerPage = (page: number) =>
+  useQuery({
+    queryKey: serverKeys.pages(page),
+    queryFn: () =>
+      request<PageMeta & { servers: ServerSummary[] }>("GET", `/servers?page=${page}`),
+    placeholderData: keepPreviousData,
     refetchInterval: LIVE,
   });
 
@@ -79,7 +90,7 @@ export const useCreateServer = () => {
       ),
     // The secret must not linger in the cache once the dialog closes.
     gcTime: 0,
-    onSuccess: () => client.invalidateQueries({ queryKey: serverKeys.all, exact: true }),
+    onSuccess: () => client.invalidateQueries({ queryKey: serverKeys.all }),
   });
 };
 
@@ -100,6 +111,7 @@ export const useDeleteServer = (pid: string) => {
     mutationFn: () => request("DELETE", `/servers/${pid}`),
     onSuccess: () => {
       client.removeQueries({ queryKey: serverKeys.one(pid) });
+      client.invalidateQueries({ queryKey: serverKeys.pages() });
       return client.invalidateQueries({ queryKey: serverKeys.all, exact: true });
     },
   });
@@ -135,12 +147,15 @@ export const useUnlinkProject = (pid: string) => {
   });
 };
 
-export const useServerMembers = (pid: string) =>
+export const useServerMembers = (pid: string, page: number) =>
   useQuery({
-    queryKey: serverKeys.data(pid, "members"),
-    queryFn: async () =>
-      (await request<{ members: ServerMember[] }>("GET", `/servers/${pid}/members`))
-        .members,
+    queryKey: serverKeys.data(pid, "members", String(page)),
+    queryFn: () =>
+      request<PageMeta & { members: ServerMember[] }>(
+        "GET",
+        `/servers/${pid}/members?page=${page}`,
+      ),
+    placeholderData: keepPreviousData,
   });
 
 export const useAddServerMember = (pid: string) => {
@@ -166,6 +181,7 @@ export const useRemoveServerMember = (pid: string) => {
       }
 
       client.removeQueries({ queryKey: serverKeys.one(pid) });
+      client.invalidateQueries({ queryKey: serverKeys.pages() });
       return client.invalidateQueries({ queryKey: serverKeys.all, exact: true });
     },
   });
@@ -243,7 +259,7 @@ export const useSaveAlertRules = (pid: string) => {
   });
 };
 
-export const useAlerts = (serverPid: string | undefined, page: number, perPage = 25) => {
+export const useAlerts = (serverPid: string | undefined, page: number, perPage = 50) => {
   const query = toQuery({ serverPid, page, perPage });
 
   return useQuery({

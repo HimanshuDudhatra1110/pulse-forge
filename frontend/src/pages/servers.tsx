@@ -2,9 +2,10 @@ import { BellRingIcon, FileWarningIcon, PlusIcon, ServerIcon } from "lucide-reac
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { useAlerts, useServers } from "@/api/server-queries";
+import { useAlerts, useServerPage } from "@/api/server-queries";
 import { AlertList } from "@/components/alert-list";
 import { EmptyState, ErrorMessage, Loading, PageHeader } from "@/components/common";
+import { Pager } from "@/components/list-controls";
 import { NewServerDialog } from "@/components/new-server-dialog";
 import { HealthBadge, Meter, Sparkline } from "@/components/stats";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { timeAgo } from "@/lib/format";
 
 export function ServersPage() {
-  const { data: servers, isPending, error } = useServers();
+  const [page, setPage] = useState(1);
+  const { data, isPending, error } = useServerPage(page);
+  const servers = data?.servers;
   const { data: alerts } = useAlerts(undefined, 1, 5);
   const [adding, setAdding] = useState(false);
 
@@ -26,13 +29,13 @@ export function ServersPage() {
   return (
     <>
       <PageHeader title="Servers" description="Health of every machine you look after.">
-        {servers && servers.length > 0 && addButton}
+        {data && data.total > 0 && addButton}
       </PageHeader>
 
       {isPending && <Loading />}
       <ErrorMessage error={error} />
 
-      {servers?.length === 0 && (
+      {data?.total === 0 && (
         <EmptyState
           icon={ServerIcon}
           title="Add your first server"
@@ -84,6 +87,8 @@ export function ServersPage() {
           </Link>
         ))}
       </div>
+
+      {data && data.total > 0 && <Pager {...data} noun="server" onPage={setPage} />}
 
       {alerts && alerts.rows.length > 0 && (
         <section className="space-y-3">

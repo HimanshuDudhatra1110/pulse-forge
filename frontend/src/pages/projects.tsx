@@ -2,8 +2,9 @@ import { FolderKanbanIcon, PlusIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { useProjects } from "@/api/queries";
+import { useProjectPage } from "@/api/queries";
 import { EmptyState, ErrorMessage, Loading, PageHeader } from "@/components/common";
+import { Pager } from "@/components/list-controls";
 import { NewProjectDialog } from "@/components/new-project-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 
 export function ProjectsPage() {
-  const { data: projects, isPending, error } = useProjects();
+  const [page, setPage] = useState(1);
+  const { data, isPending, error } = useProjectPage(page);
+  const projects = data?.projects;
   const [creating, setCreating] = useState(false);
 
   const newButton = (
@@ -24,13 +27,13 @@ export function ProjectsPage() {
   return (
     <>
       <PageHeader title="Projects" description="Everything you own or were invited to.">
-        {projects && projects.length > 0 && newButton}
+        {data && data.total > 0 && newButton}
       </PageHeader>
 
       {isPending && <Loading />}
       <ErrorMessage error={error} />
 
-      {projects?.length === 0 && (
+      {data?.total === 0 && (
         <EmptyState
           icon={FolderKanbanIcon}
           title="Create your first project"
@@ -64,6 +67,8 @@ export function ProjectsPage() {
           </Link>
         ))}
       </div>
+
+      {data && data.total > 0 && <Pager {...data} noun="project" onPage={setPage} />}
 
       <NewProjectDialog open={creating} onOpenChange={setCreating} />
     </>

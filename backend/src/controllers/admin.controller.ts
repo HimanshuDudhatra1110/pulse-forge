@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-
 import { sendTemplateTest, sendTestEmail } from "../services/admin.service.js";
 import {
   createRuleTemplate,
@@ -13,11 +12,13 @@ import {
 } from "../services/emailTemplate.service.js";
 import { mailSettings } from "../services/mail.service.js";
 import { getAuth } from "../utils/request.js";
+import { pageSchema } from "../validators/page.validator.js";
 
 type TemplateRequest = Request<{ templatePid: string }>;
 
-export const listTemplatesController = async (_req: Request, res: Response) => {
-  res.json({ templates: await getTemplates(), ...getEvents() });
+export const listTemplatesController = async (req: Request, res: Response) => {
+  const page = pageSchema.parse(req.query);
+  res.json({ ...(await getTemplates(page)), ...getEvents() });
 };
 
 export const createTemplateController = async (req: Request, res: Response) => {

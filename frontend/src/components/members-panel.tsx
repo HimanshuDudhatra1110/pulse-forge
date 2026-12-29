@@ -3,7 +3,7 @@ import { type FormEvent, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import { useMe } from "@/api/queries";
-import type { Member, ProjectRole } from "@/api/types";
+import type { Member, PageMeta, ProjectRole } from "@/api/types";
 import {
   ConfirmAction,
   ErrorMessage,
@@ -11,6 +11,7 @@ import {
   Loading,
   Spinner,
 } from "@/components/common";
+import { DataTable } from "@/components/data-table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,15 +91,17 @@ function AddMember({
 export function MembersPanel({
   noun,
   isOwner,
-  members,
+  data,
   isPending,
   error,
   add,
   onRemove,
+  onPage,
 }: {
   noun: "project" | "server";
   isOwner: boolean;
-  members: Member[] | undefined;
+  data: (PageMeta & { members: Member[] }) | undefined;
+  onPage: (page: number) => void;
   isPending: boolean;
   error: unknown;
   add: Parameters<typeof AddMember>[0]["add"];
@@ -113,57 +116,74 @@ export function MembersPanel({
       {isPending && <Loading />}
       <ErrorMessage error={error} />
 
-      {members && (
-        <Card className="py-0">
-          <ul className="divide-y">
-            {members.map((member) => {
-              const isMe = member.pid === user?.pid;
-
-              return (
-                <li key={member.pid} className="flex flex-wrap items-center gap-3 p-4">
-                  <Avatar>
+      {data && (
+        <DataTable
+          rows={data.members}
+          rowKey={(member) => member.pid}
+          empty="No members"
+          paging={{ ...data, noun: "member", onPage }}
+          columns={[
+            {
+              header: "Member",
+              cell: (member) => (
+                <span className="flex items-center gap-2">
+                  <Avatar className="size-7">
                     <AvatarFallback className="bg-accent text-xs font-medium">
                       {initials(member.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">
-                      {member.name}
-                      {isMe && <span className="text-muted-foreground"> (you)</span>}
-                    </p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {member.email} · joined {formatDate(member.joinedAt)}
-                    </p>
-                  </div>
-                  <Badge variant={member.role === "owner" ? "default" : "secondary"}>
-                    {member.role}
-                  </Badge>
-                  {(isOwner || isMe) && (
-                    <ConfirmAction
-                      trigger={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={isMe ? `Leave ${noun}` : `Remove ${member.name}`}
-                        >
-                          {isMe ? <LogOutIcon /> : <Trash2Icon />}
-                        </Button>
-                      }
-                      title={isMe ? `Leave this ${noun}?` : `Remove ${member.name}?`}
-                      description={
-                        isMe
-                          ? "You will lose access until an owner adds you again."
-                          : `They will lose access to this ${noun}.`
-                      }
-                      confirmLabel={isMe ? "Leave" : "Remove"}
-                      onConfirm={() => onRemove(member.pid, isMe)}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
+                  <span className="font-medium">
+                    {member.name}
+                    {member.pid === user?.pid && (
+                      <span className="text-muted-foreground"> (you)</span>
+                    )}
+                  </span>
+                </span>
+              ),
+            },
+            { header: "Email", cell: (member) => member.email },
+            { header: "Joined", cell: (member) => formatDate(member.joinedAt) },
+            {
+              header: "Role",
+              cell: (member) => (
+                <Badge variant={member.role === "owner" ? "default" : "secondary"}>
+                  {member.role}
+                </Badge>
+              ),
+            },
+            {
+              header: "Remove",
+              hideHeader: true,
+              align: "right",
+              cell: (member) => {
+                const isMe = member.pid === user?.pid;
+                if (!isOwner && !isMe) return null;
+
+                return (
+                  <ConfirmAction
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={isMe ? `Leave ${noun}` : `Remove ${member.name}`}
+                      >
+                        {isMe ? <LogOutIcon /> : <Trash2Icon />}
+                      </Button>
+                    }
+                    title={isMe ? `Leave this ${noun}?` : `Remove ${member.name}?`}
+                    description={
+                      isMe
+                        ? "You will lose access until an owner adds you again."
+                        : `They will lose access to this ${noun}.`
+                    }
+                    confirmLabel={isMe ? "Leave" : "Remove"}
+                    onConfirm={() => onRemove(member.pid, isMe)}
+                  />
+                );
+              },
+            },
+          ]}
+        />
       )}
     </>
   );

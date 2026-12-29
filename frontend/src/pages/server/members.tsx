@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import {
@@ -10,7 +11,8 @@ import { useCurrentServer } from "@/layouts/server-layout";
 
 export function ServerMembersPage() {
   const server = useCurrentServer();
-  const { data: members, isPending, error } = useServerMembers(server.pid);
+  const [page, setPage] = useState(1);
+  const { data, isPending, error } = useServerMembers(server.pid, page);
   const add = useAddServerMember(server.pid);
   const remove = useRemoveServerMember(server.pid);
   const navigate = useNavigate();
@@ -24,7 +26,8 @@ export function ServerMembersPage() {
       <MembersPanel
         noun="server"
         isOwner={server.role === "owner"}
-        members={members}
+        data={data}
+        onPage={setPage}
         isPending={isPending}
         error={error ?? remove.error}
         add={add}

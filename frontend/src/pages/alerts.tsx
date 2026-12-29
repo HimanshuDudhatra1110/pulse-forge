@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAlerts, useServers } from "@/api/server-queries";
 import { AlertList } from "@/components/alert-list";
 import { EmptyState, ErrorMessage, Loading, PageHeader } from "@/components/common";
-import { Filter, Pager } from "@/components/list-controls";
+import { Filter } from "@/components/list-controls";
 
 export function AlertsPage() {
   const [serverPid, setServerPid] = useState("");
@@ -38,10 +38,7 @@ export function AlertsPage() {
       )}
 
       {data && data.total > 0 && (
-        <>
-          <AlertList alerts={data.rows} />
-          <Pager {...data} noun="alert" onPage={setPage} />
-        </>
+        <AlertList alerts={data.rows} paging={{ ...data, onPage: setPage }} />
       )}
     </>
   );

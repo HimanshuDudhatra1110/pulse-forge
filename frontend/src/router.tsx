@@ -6,6 +6,7 @@ import { ProjectLayout } from "@/layouts/project-layout";
 import { ServerLayout } from "@/layouts/server-layout";
 import { EmailSettingsPage } from "@/pages/admin/email-settings";
 import { EmailTemplatesPage } from "@/pages/admin/email-templates";
+import { UsersPage } from "@/pages/admin/users";
 import { AlertsPage } from "@/pages/alerts";
 import { CrashPage } from "@/pages/crash";
 import { HomePage } from "@/pages/home";
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
             path: "/admin",
             element: <AdminLayout />,
             children: [
+              { path: "users", element: <UsersPage /> },
               { path: "email-templates", element: <EmailTemplatesPage /> },
               {
                 path: "email-templates/:templatePid",

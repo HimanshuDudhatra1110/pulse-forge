@@ -93,6 +93,7 @@ export interface Paged<T> {
   rows: T[];
   total: number;
   page: number;
+  perPage: number;
   pages: number;
 }
 

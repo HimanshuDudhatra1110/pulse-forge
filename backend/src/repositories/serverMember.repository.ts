@@ -1,11 +1,11 @@
-import { asc, eq } from "drizzle-orm";
-
+import { asc, count, eq } from "drizzle-orm";
 import { db } from "../config/database.js";
 import { type ServerRole, serverMembers } from "../models/serverMember.model.js";
 import { users } from "../models/user.model.js";
+import type { Window } from "../utils/pagination.js";
 
-export const listServerMembers = (serverId: number) =>
-  db
+export const listServerMembers = (serverId: number, window?: Window) => {
+  const query = db
     .select({
       pid: users.pid,
       name: users.name,
@@ -16,7 +16,20 @@ export const listServerMembers = (serverId: number) =>
     .from(serverMembers)
     .innerJoin(users, eq(users.id, serverMembers.userId))
     .where(eq(serverMembers.serverId, serverId))
-    .orderBy(asc(serverMembers.createdAt), asc(serverMembers.id));
+    .orderBy(asc(serverMembers.createdAt), asc(serverMembers.id))
+    .$dynamic();
+
+  return window ? query.limit(window.limit).offset(window.offset) : query;
+};
+
+export const countServerMembers = async (serverId: number) => {
+  const [row] = await db
+    .select({ total: count() })
+    .from(serverMembers)
+    .where(eq(serverMembers.serverId, serverId));
+
+  return row?.total ?? 0;
+};
 
 export const addServerMember = async (
   serverId: number,

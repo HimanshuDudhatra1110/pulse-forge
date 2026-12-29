@@ -189,6 +189,7 @@ export function AppSidebar({ user }: { user: User }) {
             <SidebarGroupLabel>Administration</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
+                <NavItem to="/admin/users" icon={UsersIcon} label="Users" />
                 <NavItem
                   to="/admin/email-templates"
                   icon={MailsIcon}

@@ -2,16 +2,21 @@ import AppError from "../errors/AppError.js";
 import type { ProjectRole } from "../models/projectMember.model.js";
 import {
   addMember,
+  countMembers,
   listMembers,
   removeMemberKeepingAnOwner,
 } from "../repositories/member.repository.js";
 import { findUserByEmail } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { requireMembership, requireOwner } from "./project.service.js";
 
-export const getMembers = async (userPid: string, projectPid: string) => {
+export const getMembers = async (userPid: string, projectPid: string, page: Page) => {
   const { projectId } = await requireMembership(userPid, projectPid);
-  return listMembers(projectId);
+  return {
+    members: await listMembers(projectId, toWindow(page)),
+    ...pageMeta(await countMembers(projectId), page),
+  };
 };
 
 export const inviteMember = async (

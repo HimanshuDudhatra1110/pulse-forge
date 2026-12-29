@@ -12,23 +12,15 @@ import {
   listFileEvents,
   listSshLogins,
 } from "../repositories/serverEvent.repository.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { readPayload, requireServerMember } from "./server.service.js";
 
 const BUCKETS = [60, 120, 300, 600, 900, 1800, 3600, 7200];
 const MAX_POINTS = 1500;
 
-type Page = { page: number; perPage: number };
-
-const window = ({ page, perPage }: Page) => ({
-  limit: perPage,
-  offset: (page - 1) * perPage,
-});
-
-const paged = <T>(result: { rows: T[]; total: number }, { page, perPage }: Page) => ({
+const paged = <T>(result: { rows: T[]; total: number }, page: Page) => ({
   rows: result.rows,
-  total: result.total,
-  page,
-  pages: Math.max(1, Math.ceil(result.total / perPage)),
+  ...pageMeta(result.total, page),
 });
 
 export const getMetrics = async (userPid: string, serverPid: string, range: Range) => {
@@ -70,7 +62,7 @@ export const getReports = async (
   page: Page,
 ) => {
   const { server } = await requireServerMember(userPid, serverPid);
-  return paged(await listReports(server.id, range, flag, window(page)), page);
+  return paged(await listReports(server.id, range, flag, toWindow(page)), page);
 };
 
 export const getReportPayload = async (
@@ -92,7 +84,7 @@ export const getFileEvents = async (
   page: Page,
 ) => {
   const { server } = await requireServerMember(userPid, serverPid);
-  return paged(await listFileEvents(server.id, range, filters, window(page)), page);
+  return paged(await listFileEvents(server.id, range, filters, toWindow(page)), page);
 };
 
 export const getSshLogins = async (
@@ -103,5 +95,5 @@ export const getSshLogins = async (
   page: Page,
 ) => {
   const { server } = await requireServerMember(userPid, serverPid);
-  return paged(await listSshLogins(server.id, range, filters, window(page)), page);
+  return paged(await listSshLogins(server.id, range, filters, toWindow(page)), page);
 };

@@ -1,21 +1,12 @@
 import { useState } from "react";
-
 import { useFileEvents } from "@/api/server-queries";
 import { ErrorMessage, Loading } from "@/components/common";
-import { Filter, Pager, TimeRangeBar, toFirstPage } from "@/components/list-controls";
+import { DataTable } from "@/components/data-table";
+import { Filter, TimeRangeBar, toFirstPage } from "@/components/list-controls";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useTimeRange } from "@/hooks/use-time-range";
 import { useCurrentServer } from "@/layouts/server-layout";
@@ -73,48 +64,29 @@ export function ServerFileChangesPage() {
       {isPending && <Loading />}
 
       {data && (
-        <>
-          <Card className="py-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Change</TableHead>
-                  <TableHead>Path</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.rows.map((row, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: events have no id, and the list is replaced whole.
-                  <TableRow key={`${row.eventAt}${row.path}${i}`}>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDateTime(row.eventAt)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={row.codeLike ? "default" : "secondary"}>
-                        {row.event}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs break-all whitespace-normal">
-                      {row.path}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {data.total === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={3}
-                      className="h-24 text-center text-muted-foreground"
-                    >
-                      No file changes in this range
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </Card>
-          <Pager {...data} noun="change" onPage={setPage} />
-        </>
+        <DataTable
+          rows={data.rows}
+          // Events have no id, and the list is replaced whole.
+          rowKey={(row, i) => `${row.eventAt}${row.path}${i}`}
+          empty="No file changes in this range"
+          paging={{ ...data, noun: "change", onPage: setPage }}
+          columns={[
+            { header: "Time", cell: (row) => formatDateTime(row.eventAt) },
+            {
+              header: "Change",
+              cell: (row) => (
+                <Badge variant={row.codeLike ? "default" : "secondary"}>
+                  {row.event}
+                </Badge>
+              ),
+            },
+            {
+              header: "Path",
+              className: "font-mono text-xs break-all whitespace-normal",
+              cell: (row) => row.path,
+            },
+          ]}
+        />
       )}
     </>
   );

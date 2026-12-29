@@ -13,6 +13,8 @@ export type ErrorCode =
   | "SESSION_ENDED"
   | "FORBIDDEN"
   | "NOT_FOUND"
+  | "ACCOUNT_DISABLED"
+  | "OWN_ACCOUNT"
   | "ALREADY_MEMBER"
   | "LAST_OWNER"
   | "RATE_LIMITED"

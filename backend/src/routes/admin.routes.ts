@@ -13,12 +13,28 @@ import {
   testEmailController,
   testTemplateController,
 } from "../controllers/admin.controller.js";
+import {
+  addUserProjectController,
+  createUserController,
+  editUserController,
+  getUserController,
+  listAllProjectsController,
+  listUsersController,
+  removeUserProjectController,
+  setPasswordController,
+} from "../controllers/adminUser.controller.js";
 import validate from "../middlewares/validate.middleware.js";
 import {
   createTemplateSchema,
   draftSchema,
   saveTemplateSchema,
 } from "../validators/emailTemplate.validator.js";
+import {
+  createUserSchema,
+  editUserSchema,
+  passwordSchema,
+  userProjectSchema,
+} from "../validators/user.validator.js";
 
 const router = Router();
 
@@ -51,5 +67,18 @@ router.delete("/email-templates/:templatePid", deleteTemplateController);
 
 router.get("/email", mailSettingsController);
 router.post("/email/test", testLimit, testEmailController);
+
+router.get("/users", listUsersController);
+router.post("/users", validate(createUserSchema), createUserController);
+router.get("/users/:userPid", getUserController);
+router.patch("/users/:userPid", validate(editUserSchema), editUserController);
+router.post("/users/:userPid/password", validate(passwordSchema), setPasswordController);
+router.post(
+  "/users/:userPid/projects",
+  validate(userProjectSchema),
+  addUserProjectController,
+);
+router.delete("/users/:userPid/projects/:projectPid", removeUserProjectController);
+router.get("/projects", listAllProjectsController);
 
 export default router;

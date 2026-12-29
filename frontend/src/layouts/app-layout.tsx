@@ -29,7 +29,7 @@ export function AppLayout() {
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+        <header className="sticky top-0 z-10 flex h-11 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur">
           <SidebarTrigger />
           <Separator
             orientation="vertical"
@@ -40,7 +40,7 @@ export function AppLayout() {
             <ThemeToggle />
           </div>
         </header>
-        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8">
+        <div className="w-full space-y-4 p-3 md:px-4">
           <Outlet />
         </div>
       </SidebarInset>

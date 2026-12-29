@@ -1,8 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-import { ApiError, request } from "./client";
+import { ApiError, request, requestAll } from "./client";
 import type {
   Member,
+  PageMeta,
   Project,
   ProjectRole,
   ProjectSummary,
@@ -14,6 +20,8 @@ export const keys = {
   me: ["me"] as const,
   projects: ["projects"] as const,
   project: (pid: string) => ["projects", pid] as const,
+  projectPages: (page?: number) =>
+    page ? (["projects", "page", page] as const) : (["projects", "page"] as const),
   members: (pid: string) => ["projects", pid, "members"] as const,
   sessions: ["sessions"] as const,
 };
@@ -53,11 +61,12 @@ export const useLogout = () =>
     onSuccess: leaveApp,
   });
 
-export const useSessions = () =>
+export const useSessions = (page = 1) =>
   useQuery({
-    queryKey: keys.sessions,
-    queryFn: async () =>
-      (await request<{ sessions: Session[] }>("GET", "/auth/sessions")).sessions,
+    queryKey: [...keys.sessions, page],
+    queryFn: () =>
+      request<PageMeta & { sessions: Session[] }>("GET", `/auth/sessions?page=${page}`),
+    placeholderData: keepPreviousData,
   });
 
 export const useRevokeSession = () => {
@@ -72,11 +81,19 @@ export const useRevokeSession = () => {
   });
 };
 
+// All of them, for the project switcher and pickers.
 export const useProjects = () =>
   useQuery({
     queryKey: keys.projects,
-    queryFn: async () =>
-      (await request<{ projects: ProjectSummary[] }>("GET", "/projects")).projects,
+    queryFn: () => requestAll<ProjectSummary>("/projects", "projects"),
+  });
+
+export const useProjectPage = (page: number) =>
+  useQuery({
+    queryKey: keys.projectPages(page),
+    queryFn: () =>
+      request<PageMeta & { projects: ProjectSummary[] }>("GET", `/projects?page=${page}`),
+    placeholderData: keepPreviousData,
   });
 
 export const useProject = (pid: string) =>
@@ -112,16 +129,21 @@ export const useDeleteProject = (pid: string) => {
     mutationFn: () => request("DELETE", `/projects/${pid}`),
     onSuccess: () => {
       client.removeQueries({ queryKey: keys.project(pid) });
+      client.invalidateQueries({ queryKey: keys.projectPages() });
       return client.invalidateQueries({ queryKey: keys.projects, exact: true });
     },
   });
 };
 
-export const useMembers = (pid: string) =>
+export const useMembers = (pid: string, page = 1) =>
   useQuery({
-    queryKey: keys.members(pid),
-    queryFn: async () =>
-      (await request<{ members: Member[] }>("GET", `/projects/${pid}/members`)).members,
+    queryKey: [...keys.members(pid), page],
+    queryFn: () =>
+      request<PageMeta & { members: Member[] }>(
+        "GET",
+        `/projects/${pid}/members?page=${page}`,
+      ),
+    placeholderData: keepPreviousData,
   });
 
 export const useAddMember = (pid: string) => {
@@ -147,6 +169,7 @@ export const useRemoveMember = (pid: string) => {
       }
 
       client.removeQueries({ queryKey: keys.project(pid) });
+      client.invalidateQueries({ queryKey: keys.projectPages() });
       return client.invalidateQueries({ queryKey: keys.projects, exact: true });
     },
   });

@@ -1,5 +1,4 @@
 import { gunzipSync } from "node:zlib";
-
 import { env } from "../config/env.js";
 import AppError from "../errors/AppError.js";
 import type { Server } from "../models/server.model.js";
@@ -12,6 +11,7 @@ import {
 } from "../repositories/project.repository.js";
 import { findLatestReport, reportTrends } from "../repositories/report.repository.js";
 import {
+  countServersForUser,
   createServerWithOwner,
   deleteServer,
   findServerMembership,
@@ -22,6 +22,7 @@ import {
 import { countFileEventsSince } from "../repositories/serverEvent.repository.js";
 import { findUserByPid } from "../repositories/user.repository.js";
 import { serverHealth } from "../utils/health.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { createApiSecret, createApiToken, sealSecret, sha256 } from "../utils/secrets.js";
 import { requireOwner } from "./project.service.js";
 
@@ -72,9 +73,10 @@ const toPublicServer = (server: Server, role: ServerRole) => ({
   createdAt: server.createdAt,
 });
 
-export const getServers = async (userPid: string) => {
-  const rows = await listServersForUser(userPid);
-  if (!rows.length) return [];
+export const getServers = async (userPid: string, page: Page) => {
+  const rows = await listServersForUser(userPid, toWindow(page));
+  const meta = pageMeta(await countServersForUser(userPid), page);
+  if (!rows.length) return { servers: [], ...meta };
 
   const ids = rows.map((row) => row.server.id);
   const since = new Date(Date.now() - DAY);
@@ -84,7 +86,7 @@ export const getServers = async (userPid: string) => {
     countFileEventsSince(ids, since),
   ]);
 
-  return rows.map(({ server, role }) => {
+  const servers = rows.map(({ server, role }) => {
     const cpu: (number | null)[] = Array(TREND_SLOTS).fill(null);
     const mem: (number | null)[] = Array(TREND_SLOTS).fill(null);
 
@@ -102,6 +104,8 @@ export const getServers = async (userPid: string) => {
       trend: { cpu, mem },
     };
   });
+
+  return { servers, ...meta };
 };
 
 export const readPayload = (gz: Buffer): Record<string, unknown> =>

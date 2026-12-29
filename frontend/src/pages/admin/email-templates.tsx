@@ -4,10 +4,10 @@ import { Link, useNavigate } from "react-router";
 import { type TemplateList, useCreateTemplate, useTemplates } from "@/api/admin-queries";
 import { ApiError } from "@/api/client";
 import { ErrorMessage, Field, Loading, PageHeader, Spinner } from "@/components/common";
+import { DataTable } from "@/components/data-table";
 import { SidePanel } from "@/components/side-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -91,7 +91,8 @@ function NewRuleTemplate({ list, onClose }: { list: TemplateList; onClose: () =>
 }
 
 export function EmailTemplatesPage() {
-  const { data, error, isPending } = useTemplates();
+  const [page, setPage] = useState(1);
+  const { data, error, isPending } = useTemplates(page);
   const [adding, setAdding] = useState(false);
   const eventLabel = (key: string) =>
     data?.events.find((e) => e.key === key)?.label ?? key;
@@ -113,29 +114,47 @@ export function EmailTemplatesPage() {
       {isPending && <Loading />}
 
       {data && (
-        <Card className="py-0">
-          <ul className="divide-y">
-            {data.templates.map((template) => (
-              <li key={template.pid}>
-                <Link
-                  to={template.pid}
-                  className="flex items-center gap-3 p-4 hover:bg-accent/50"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{template.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {eventLabel(template.event)}
-                      {template.ruleLabel && ` · only for ${template.ruleLabel}`}
-                    </span>
-                  </span>
-                  <Badge variant={template.status === "active" ? "secondary" : "outline"}>
-                    {template.status === "active" ? "Active" : "Off"}
-                  </Badge>
+        <DataTable
+          rows={data.templates}
+          rowKey={(template) => template.pid}
+          empty="No templates"
+          paging={{ ...data, noun: "template", onPage: setPage }}
+          columns={[
+            {
+              header: "Name",
+              cell: (template) => (
+                <Link to={template.pid} className="font-medium hover:underline">
+                  {template.name}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
+              ),
+            },
+            {
+              header: "Used for",
+              cell: (template) =>
+                `${eventLabel(template.event)}${
+                  template.ruleLabel ? ` · only for ${template.ruleLabel}` : ""
+                }`,
+            },
+            {
+              header: "Status",
+              cell: (template) => (
+                <Badge variant={template.status === "active" ? "secondary" : "outline"}>
+                  {template.status === "active" ? "Active" : "Off"}
+                </Badge>
+              ),
+            },
+            {
+              header: "Edit",
+              hideHeader: true,
+              align: "right",
+              cell: (template) => (
+                <Button asChild variant="ghost" size="sm">
+                  <Link to={template.pid}>Edit</Link>
+                </Button>
+              ),
+            },
+          ]}
+        />
       )}
 
       {adding && data && <NewRuleTemplate list={data} onClose={() => setAdding(false)} />}

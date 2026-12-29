@@ -1,9 +1,9 @@
-import { and, desc, eq, gt, isNull, lte, or } from "drizzle-orm";
-
+import { and, count, desc, eq, gt, isNull, lte, or } from "drizzle-orm";
 import { db } from "../config/database.js";
 import { devices } from "../models/device.model.js";
 import { sessions } from "../models/session.model.js";
 import { users } from "../models/user.model.js";
+import type { Window } from "../utils/pagination.js";
 import { insertWithPid, SESSION_PID_LENGTH } from "../utils/pid.js";
 
 interface NewSession {
@@ -43,8 +43,8 @@ export const findActiveSession = async (pid: string) => {
   return session;
 };
 
-export const listActiveSessions = (userId: number) =>
-  db
+export const listActiveSessions = (userId: number, window?: Window) => {
+  const query = db
     .select({
       pid: sessions.pid,
       signInIp: sessions.signInIp,
@@ -62,7 +62,20 @@ export const listActiveSessions = (userId: number) =>
     .from(sessions)
     .innerJoin(devices, eq(devices.id, sessions.deviceId))
     .where(and(eq(sessions.userId, userId), isActive()))
-    .orderBy(desc(sessions.lastUsedAt));
+    .orderBy(desc(sessions.lastUsedAt), desc(sessions.id))
+    .$dynamic();
+
+  return window ? query.limit(window.limit).offset(window.offset) : query;
+};
+
+export const countActiveSessions = async (userId: number) => {
+  const [row] = await db
+    .select({ total: count() })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), isActive()));
+
+  return row?.total ?? 0;
+};
 
 export const listActiveSessionPidsForDevice = async (
   userId: number,

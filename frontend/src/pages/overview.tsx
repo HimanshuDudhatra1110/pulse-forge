@@ -63,7 +63,7 @@ export function OverviewPage() {
         <Stat
           icon={UsersIcon}
           label="Members"
-          value={members?.length ?? "–"}
+          value={members?.total ?? "–"}
           to={`${base}/members`}
         />
         <Stat
@@ -75,7 +75,7 @@ export function OverviewPage() {
         <Stat
           icon={MonitorSmartphoneIcon}
           label="Your signed-in devices"
-          value={sessions?.length ?? "–"}
+          value={sessions?.total ?? "–"}
           to="/account/sessions"
         />
       </div>

@@ -13,13 +13,15 @@ import { startSession } from "./session.service.js";
 
 const HASH_ROUNDS = 10;
 
+export const hashPassword = (password: string) => bcrypt.hash(password, HASH_ROUNDS);
+
 // Compared against when the email is unknown, so both failures take as long.
 const DUMMY_HASH = bcrypt.hashSync("no-account-uses-this", HASH_ROUNDS);
 
 type User = NonNullable<Awaited<ReturnType<typeof findUserByPid>>>;
 
 // What the API shows about a user: the pid, never the numeric id.
-const toPublicUser = (user: User) => ({
+export const toPublicUser = (user: User) => ({
   pid: user.pid,
   name: user.name,
   email: user.email,
@@ -28,7 +30,8 @@ const toPublicUser = (user: User) => ({
   createdAt: user.createdAt,
 });
 
-const emailTaken = () => new AppError(409, "EMAIL_TAKEN", "Email is already registered");
+export const emailTaken = () =>
+  new AppError(409, "EMAIL_TAKEN", "Email is already registered");
 
 export const register = async (
   data: { name: string; email: string; password: string },
@@ -41,7 +44,7 @@ export const register = async (
   try {
     user = await createUser({
       ...data,
-      password: await bcrypt.hash(data.password, HASH_ROUNDS),
+      password: await hashPassword(data.password),
     });
   } catch (error) {
     // Two sign-ups with one email at the same moment.
@@ -61,6 +64,11 @@ export const login = async (
 
   if (!found || !matches) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Wrong email or password");
+  }
+
+  // Said only to someone who knows the password.
+  if (found.status === "disabled") {
+    throw new AppError(403, "ACCOUNT_DISABLED", "This account has been disabled");
   }
 
   return { user: toPublicUser(found), tokens: await startSession(found, client) };

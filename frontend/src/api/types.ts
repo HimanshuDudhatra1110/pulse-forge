@@ -39,3 +39,10 @@ export interface Session {
   expiresAt: string;
   device: { pid: string; browser: string; os: string; type: string };
 }
+
+export interface PageMeta {
+  total: number;
+  page: number;
+  perPage: number;
+  pages: number;
+}

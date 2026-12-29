@@ -17,13 +17,12 @@ import {
 import { db } from "../config/database.js";
 import { serverFileEvents } from "../models/fileEvent.model.js";
 import { serverSshLogins } from "../models/sshLogin.model.js";
+import { contains } from "../utils/sql.js";
 import type { Range } from "./report.repository.js";
 
 type Page = { limit: number; offset: number };
 
 // Makes %, _ and \ in a search term ordinary characters.
-const contains = (term: string) => `%${term.replace(/[\\%_]/g, "\\$&")}%`;
-
 const EVENT_KINDS = {
   created: ["CREATE"],
   modified: ["MODIFY", "CLOSE_WRITE"],

@@ -80,10 +80,7 @@ export const rangeSchema = z
     `The range can be at most ${MAX_DAYS} days`,
   );
 
-export const pageSchema = z.object({
-  page: z.coerce.number().int().min(1).max(100_000).default(1),
-  perPage: z.coerce.number().int().min(1).max(100).default(50),
-});
+export { pageSchema } from "./page.validator.js";
 
 export const reportFilterSchema = z.object({
   flag: z.enum(["files", "ssh", "issues"]).optional(),

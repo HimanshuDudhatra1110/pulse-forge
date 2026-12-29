@@ -2,20 +2,12 @@ import { useState } from "react";
 import { useReportPayload, useReports } from "@/api/server-queries";
 import { ErrorMessage, Loading } from "@/components/common";
 import { CopyButton } from "@/components/copy-button";
-import { Filter, Pager, TimeRangeBar, toFirstPage } from "@/components/list-controls";
+import { DataTable } from "@/components/data-table";
+import { Filter, TimeRangeBar, toFirstPage } from "@/components/list-controls";
 import { ReportView } from "@/components/report-view";
 import { SidePanel } from "@/components/side-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useTimeRange } from "@/hooks/use-time-range";
 import { useCurrentServer } from "@/layouts/server-layout";
 import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
@@ -91,86 +83,69 @@ export function ServerEntriesPage() {
       {isPending && <Loading />}
 
       {data && (
-        <>
-          <Card className="py-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead className="text-right">CPU</TableHead>
-                  <TableHead className="text-right">Memory</TableHead>
-                  <TableHead className="text-right">Disk</TableHead>
-                  <TableHead className="text-right">Load</TableHead>
-                  <TableHead className="text-right">Req/min</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Open</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.rows.map((row) => (
-                  <TableRow key={row.pid}>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDateTime(row.collectedAt)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatPercent(row.cpuUsage)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatPercent(row.memUsedPct)}
-                    </TableCell>
-                    <TableCell
-                      className="text-right tabular-nums"
-                      title={row.diskMaxMount ?? undefined}
-                    >
-                      {formatPercent(row.diskMaxPct)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.load1 === null ? "–" : formatNumber(row.load1)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.apacheReqPerMin === null
-                        ? "–"
-                        : formatNumber(row.apacheReqPerMin)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-1.5">
-                        {row.fileEventCount > 0 && (
-                          <Badge variant="outline">{row.fileEventCount} files</Badge>
-                        )}
-                        {row.sshLoginCount > 0 && (
-                          <Badge variant="outline">{row.sshLoginCount} SSH</Badge>
-                        )}
-                        {row.failedServices && (
-                          <Badge variant="destructive" title={row.failedServices}>
-                            Failed service
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" onClick={() => setOpen(row.pid)}>
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {data.total === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="h-24 text-center text-muted-foreground"
-                    >
-                      No reports in this range
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </Card>
-          <Pager {...data} noun="report" onPage={setPage} />
-        </>
+        <DataTable
+          rows={data.rows}
+          rowKey={(row) => row.pid}
+          empty="No reports in this range"
+          paging={{ ...data, noun: "report", onPage: setPage }}
+          columns={[
+            { header: "Time", cell: (row) => formatDateTime(row.collectedAt) },
+            { header: "CPU", align: "right", cell: (row) => formatPercent(row.cpuUsage) },
+            {
+              header: "Memory",
+              align: "right",
+              cell: (row) => formatPercent(row.memUsedPct),
+            },
+            {
+              header: "Disk",
+              align: "right",
+              cell: (row) => (
+                <span title={row.diskMaxMount ?? undefined}>
+                  {formatPercent(row.diskMaxPct)}
+                </span>
+              ),
+            },
+            {
+              header: "Load",
+              align: "right",
+              cell: (row) => (row.load1 === null ? "–" : formatNumber(row.load1)),
+            },
+            {
+              header: "Req/min",
+              align: "right",
+              cell: (row) =>
+                row.apacheReqPerMin === null ? "–" : formatNumber(row.apacheReqPerMin),
+            },
+            {
+              header: "Notes",
+              cell: (row) => (
+                <div className="flex gap-1.5">
+                  {row.fileEventCount > 0 && (
+                    <Badge variant="outline">{row.fileEventCount} files</Badge>
+                  )}
+                  {row.sshLoginCount > 0 && (
+                    <Badge variant="outline">{row.sshLoginCount} SSH</Badge>
+                  )}
+                  {row.failedServices && (
+                    <Badge variant="destructive" title={row.failedServices}>
+                      Failed service
+                    </Badge>
+                  )}
+                </div>
+              ),
+            },
+            {
+              header: "Open",
+              hideHeader: true,
+              align: "right",
+              cell: (row) => (
+                <Button variant="ghost" size="sm" onClick={() => setOpen(row.pid)}>
+                  View
+                </Button>
+              ),
+            },
+          ]}
+        />
       )}
 
       {open && (

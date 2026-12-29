@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-
 import {
   createProject,
   getProject,
@@ -8,11 +7,12 @@ import {
   updateProject,
 } from "../services/project.service.js";
 import { getAuth } from "../utils/request.js";
+import { pageSchema } from "../validators/page.validator.js";
 
 type ProjectRequest = Request<{ projectPid: string }>;
 
 export const listProjectsController = async (req: Request, res: Response) => {
-  res.json({ projects: await getProjects(getAuth(req).userPid) });
+  res.json(await getProjects(getAuth(req).userPid, pageSchema.parse(req.query)));
 };
 
 export const createProjectController = async (req: Request, res: Response) => {

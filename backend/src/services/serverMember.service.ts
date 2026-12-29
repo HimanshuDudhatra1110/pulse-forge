@@ -3,16 +3,25 @@ import type { ServerRole } from "../models/serverMember.model.js";
 import { updateServer } from "../repositories/server.repository.js";
 import {
   addServerMember,
+  countServerMembers,
   listServerMembers,
   removeServerMemberKeepingAnOwner,
 } from "../repositories/serverMember.repository.js";
 import { findUserByEmail } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
+import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { requireServerMember, requireServerOwner } from "./server.service.js";
 
-export const getServerMembers = async (userPid: string, serverPid: string) => {
+export const getServerMembers = async (
+  userPid: string,
+  serverPid: string,
+  page: Page,
+) => {
   const { server } = await requireServerMember(userPid, serverPid);
-  return listServerMembers(server.id);
+  return {
+    members: await listServerMembers(server.id, toWindow(page)),
+    ...pageMeta(await countServerMembers(server.id), page),
+  };
 };
 
 export const inviteServerMember = async (

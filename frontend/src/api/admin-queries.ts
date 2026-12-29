@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { request } from "./client";
 
@@ -32,6 +37,10 @@ export interface TemplateList {
   templates: TemplateSummary[];
   events: EmailEvent[];
   rules: { key: string; label: string }[];
+  total: number;
+  page: number;
+  perPage: number;
+  pages: number;
 }
 
 export interface Draft {
@@ -63,10 +72,11 @@ const keys = {
   mail: ["admin", "mail"] as const,
 };
 
-export const useTemplates = () =>
+export const useTemplates = (page = 1) =>
   useQuery({
-    queryKey: keys.templates,
-    queryFn: () => request<TemplateList>("GET", "/admin/email-templates"),
+    queryKey: [...keys.templates, "list", page],
+    queryFn: () => request<TemplateList>("GET", `/admin/email-templates?page=${page}`),
+    placeholderData: keepPreviousData,
   });
 
 export const useTemplate = (pid: string) =>
@@ -149,3 +159,99 @@ export const useMailSettings = () =>
 
 export const useTestEmail = () =>
   useMutation({ mutationFn: () => request<Delivery>("POST", "/admin/email/test") });
+
+export interface AccountRow {
+  pid: string;
+  name: string;
+  email: string;
+  role: "USER" | "ADMIN";
+  status: "active" | "disabled";
+  createdAt: string;
+  projectCount: number;
+}
+
+export interface AccountDetail {
+  user: Omit<AccountRow, "projectCount">;
+  projects: { pid: string; name: string; role: "owner" | "member" }[];
+}
+
+export interface UserPage {
+  rows: AccountRow[];
+  total: number;
+  page: number;
+  perPage: number;
+  pages: number;
+}
+
+export const useUsers = (search: string, page: number) =>
+  useQuery({
+    queryKey: ["admin", "users", "list", search, page],
+    queryFn: () =>
+      request<UserPage>(
+        "GET",
+        `/admin/users?${new URLSearchParams({ search, page: String(page) })}`,
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+export const useUser = (userPid: string) =>
+  useQuery({
+    queryKey: ["admin", "users", "one", userPid],
+    queryFn: () => request<AccountDetail>("GET", `/admin/users/${userPid}`),
+  });
+
+export const useAllProjects = () =>
+  useQuery({
+    queryKey: ["admin", "projects"],
+    // Projects can be made or renamed by anyone at any time.
+    staleTime: 0,
+    queryFn: async () =>
+      (
+        await request<{ projects: { pid: string; name: string }[] }>(
+          "GET",
+          "/admin/projects",
+        )
+      ).projects,
+  });
+
+// Anything that changes accounts refreshes the lists that show them.
+const useAccountMutation = <Input, Output>(send: (input: Input) => Promise<Output>) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: send,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      // The admin's own projects and member lists may have changed too.
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    },
+  });
+};
+
+export const useCreateUser = () =>
+  useAccountMutation(
+    (data: { name: string; email: string; password: string; role: string }) =>
+      request<AccountDetail>("POST", "/admin/users", data),
+  );
+
+export const useEditUser = (userPid: string) =>
+  useAccountMutation((changes: { name?: string; role?: string; status?: string }) =>
+    request<AccountDetail>("PATCH", `/admin/users/${userPid}`, changes),
+  );
+
+export const useSetPassword = (userPid: string) =>
+  useAccountMutation((password: string) =>
+    request<{ message: string }>("POST", `/admin/users/${userPid}/password`, {
+      password,
+    }),
+  );
+
+export const useAddUserProject = (userPid: string) =>
+  useAccountMutation((data: { projectPid: string; role: string }) =>
+    request<AccountDetail>("POST", `/admin/users/${userPid}/projects`, data),
+  );
+
+export const useRemoveUserProject = (userPid: string) =>
+  useAccountMutation((projectPid: string) =>
+    request<AccountDetail>("DELETE", `/admin/users/${userPid}/projects/${projectPid}`),
+  );

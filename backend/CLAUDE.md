@@ -113,9 +113,19 @@ to `storage/mail/`.
 - Alerts have no hysteresis: a value hovering at a limit can fire and recover often.
 - Two sign-ins from one device at the same instant can leave two sessions.
 
+## Lists
+
+Every list endpoint takes `page` and `perPage` (50 by default, 100 at most) and
+answers with `total`, `page`, `perPage` and `pages` (`utils/pagination.ts`). A
+repository's `window` argument is optional, for code that needs every row.
+
 ## Platform admin
 
 `users.role = 'ADMIN'`, checked in the database on every `/api/admin` request.
+The admin manages accounts (`adminUser.service.ts`): create, disable, reset the
+password, grant admin, and add to or remove from any project. Accounts are never
+deleted. Disabling signs the user out at once and takes their address off every
+server's alert list. An admin cannot disable or demote themselves.
 
 ## Routes (all under `/api`)
 
@@ -138,5 +148,6 @@ GET    /servers/:serverPid/metrics | reports | reports/:reportPid
 GET    /servers/:serverPid/file-events | ssh-logins
 GET    /servers/:serverPid/alert-rules    PUT the same
 GET    /alerts | /alerts/:alertPid
+       /admin/users ...  /admin/projects
        /admin/email-templates ...         /admin/email, /admin/email/test
 ```

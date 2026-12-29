@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useAlert } from "@/api/server-queries";
 import type { AlertRow } from "@/api/server-types";
 import { ErrorMessage, Loading } from "@/components/common";
+import { DataTable } from "@/components/data-table";
 import { SidePanel } from "@/components/side-panel";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 
 const TYPE = {
@@ -48,19 +49,33 @@ function AlertDetail({ alert, onClose }: { alert: AlertRow; onClose: () => void 
   );
 }
 
-export function AlertList({ alerts }: { alerts: AlertRow[] }) {
+export function AlertList({
+  alerts,
+  paging,
+}: {
+  alerts: AlertRow[];
+  // Left out for a short preview, which has no pages.
+  paging?: {
+    page: number;
+    pages: number;
+    total: number;
+    perPage: number;
+    onPage: (page: number) => void;
+  };
+}) {
   const [open, setOpen] = useState<AlertRow | null>(null);
 
   return (
-    <Card className="py-0">
-      <ul className="divide-y">
-        {alerts.map((alert) => (
-          <li key={alert.pid}>
-            <button
-              type="button"
-              className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-accent/50"
-              onClick={() => setOpen(alert)}
-            >
+    <>
+      <DataTable
+        rows={alerts}
+        rowKey={(alert) => alert.pid}
+        empty="No alerts"
+        paging={paging && { ...paging, noun: "alert" }}
+        columns={[
+          {
+            header: "Type",
+            cell: (alert) => (
               <Badge
                 variant={
                   alert.type === "recovery"
@@ -72,22 +87,29 @@ export function AlertList({ alerts }: { alerts: AlertRow[] }) {
               >
                 {TYPE[alert.type]}
               </Badge>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
-                  {alert.subject}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {alert.serverName} · {formatDateTime(alert.createdAt)}
-                </span>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {STATUS[alert.status]}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+            ),
+          },
+          {
+            header: "Subject",
+            className: "whitespace-normal font-medium",
+            cell: (alert) => alert.subject,
+          },
+          { header: "Server", cell: (alert) => alert.serverName },
+          { header: "Time", cell: (alert) => formatDateTime(alert.createdAt) },
+          { header: "Email", cell: (alert) => STATUS[alert.status] },
+          {
+            header: "Open",
+            hideHeader: true,
+            align: "right",
+            cell: (alert) => (
+              <Button variant="ghost" size="sm" onClick={() => setOpen(alert)}>
+                View
+              </Button>
+            ),
+          },
+        ]}
+      />
       {open && <AlertDetail alert={open} onClose={() => setOpen(null)} />}
-    </Card>
+    </>
   );
 }
