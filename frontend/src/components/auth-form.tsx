@@ -77,7 +77,7 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
           label="Email"
           name="email"
           type="email"
-          autoComplete="email"
+          autoComplete={mode === "login" ? "username" : "email"}
           placeholder="you@company.com"
           error={fields.email}
         />

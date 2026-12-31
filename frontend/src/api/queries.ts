@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { offerToSavePassword } from "@/lib/save-password";
 import { ApiError, request, requestAll } from "./client";
 import type {
   Member,
@@ -48,7 +49,10 @@ export const useSignIn = (path: "login" | "register") => {
     mutationFn: (input: { name?: string; email: string; password: string }) =>
       // A new account may have to confirm its address before it is signed in.
       request<{ user: User | null; verify?: boolean }>("POST", `/auth/${path}`, input),
-    onSuccess: ({ user }) => client.setQueryData(keys.me, user),
+    onSuccess: ({ user }, { email, password }) => {
+      client.setQueryData(keys.me, user);
+      offerToSavePassword(email, password);
+    },
   });
 };
 
