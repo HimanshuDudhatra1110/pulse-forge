@@ -1,7 +1,14 @@
+import type { Monitor } from "../models/monitor.model.js";
 import type { Server } from "../models/server.model.js";
 import { logAlert } from "../repositories/alert.repository.js";
+import { findProjectById } from "../repositories/project.repository.js";
 import type { AlertContext, EmailType, RuleKey } from "./alerts/rules.js";
-import { noDataVariables, ruleVariables } from "./email/variables.js";
+import {
+  type MonitorContext,
+  monitorVariables,
+  noDataVariables,
+  ruleVariables,
+} from "./email/variables.js";
 import { renderEmail } from "./emailTemplate.service.js";
 
 type LoggedType = "down" | "reminder" | "recovery" | "alert";
@@ -9,14 +16,14 @@ type LoggedType = "down" | "reminder" | "recovery" | "alert";
 // Records an alert email. Sending is the queue's job (alertQueue.service), so a
 // slow or broken mail server never holds up the checks.
 const deliver = async (
-  server: Server,
+  source: { serverId?: number; monitorId?: number; alertEmails: string[]; what: string },
   type: LoggedType,
   rule: RuleKey | null,
   email: { subject: string; html: string } | null,
 ) => {
-  const recipients = server.alertEmails;
+  const { what, alertEmails: recipients, ...from } = source;
   const now = new Date();
-  const entry = { serverId: server.id, type, rule, recipients, createdAt: now };
+  const entry = { ...from, type, rule, recipients, createdAt: now };
 
   if (!email) {
     await logAlert({
@@ -34,9 +41,15 @@ const deliver = async (
     body: email.html,
     ...(recipients.length
       ? { status: "pending", nextAttemptAt: now }
-      : { status: "skipped", error: "No alert email addresses on this server" }),
+      : { status: "skipped", error: `No alert email addresses on this ${what}` }),
   });
 };
+
+const ofServer = (server: Server) => ({
+  serverId: server.id,
+  alertEmails: server.alertEmails,
+  what: "server",
+});
 
 export const notifyNoData = async (
   server: Server,
@@ -48,7 +61,7 @@ export const notifyNoData = async (
     `server_${type}`,
     noDataVariables(server, type, silentSeconds, limitMinutes),
   );
-  await deliver(server, type, null, email);
+  await deliver(ofServer(server), type, null, email);
 };
 
 export const notifyRule = async (
@@ -62,5 +75,25 @@ export const notifyRule = async (
     ruleVariables(server, rule, type, context),
     rule,
   );
-  await deliver(server, type, rule, email);
+  await deliver(ofServer(server), type, rule, email);
+};
+
+export const notifyMonitor = async (
+  monitor: Monitor,
+  type: "down" | "recovery",
+  context: MonitorContext,
+) => {
+  const project = await findProjectById(monitor.projectId);
+  if (!project) return;
+
+  const email = await renderEmail(
+    `monitor_${type}`,
+    monitorVariables(monitor, project, context),
+  );
+  await deliver(
+    { monitorId: monitor.id, alertEmails: monitor.alertEmails, what: "monitor" },
+    type,
+    null,
+    email,
+  );
 };

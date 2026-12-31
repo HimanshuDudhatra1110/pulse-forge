@@ -54,3 +54,27 @@ export const formatUptime = (seconds: number | null | undefined) => {
   if (days) return `${days}d ${hours}h`;
   return `${hours}h ${Math.floor((seconds % 3600) / 60)}m`;
 };
+
+// How long something lasted, e.g. "4 min" or "2 h 5 min".
+export const formatSpan = (from: string, to: string) => {
+  const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
+  if (minutes < 1) return "under a minute";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ${minutes % 60} min`;
+  return `${Math.floor(hours / 24)} d ${hours % 24} h`;
+};
+
+export const formatEvery = (seconds: number) => {
+  const [size, unit] =
+    seconds % 86_400 === 0
+      ? [86_400, "day"]
+      : seconds % 3600 === 0
+        ? [3600, "hour"]
+        : [60, "minute"];
+  const count = Math.round(seconds / size);
+  return count === 1 ? `Every ${unit}` : `Every ${count} ${unit}s`;
+};
+
+export const formatUptimePercent = (value: number | null) =>
+  value === null ? "–" : `${value}%`;

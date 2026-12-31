@@ -1,4 +1,5 @@
 import { env } from "../../config/env.js";
+import type { Monitor } from "../../models/monitor.model.js";
 import type { Server } from "../../models/server.model.js";
 import { escapeHtml, formatDuration, formatTime, plural } from "../../utils/format.js";
 import {
@@ -253,5 +254,44 @@ export const ruleVariables = (
     details: table(rows),
     files: fileTable(context, zone),
     logins: loginTable(context, zone),
+  };
+};
+
+export type EmailMonitor = Pick<Monitor, "pid" | "name" | "kind" | "url">;
+
+export interface MonitorContext {
+  cause: string;
+  since: Date;
+  lastedSeconds?: number;
+}
+
+export const monitorVariables = (
+  monitor: EmailMonitor,
+  project: { pid: string; name: string },
+  context: MonitorContext,
+): Variables => {
+  const kind = monitor.kind === "http" ? "API" : "Scheduled job";
+  // Projects have no time zone of their own.
+  const since = formatTime(context.since, "UTC");
+  const lasted = context.lastedSeconds ? formatDuration(context.lastedSeconds) : "";
+
+  return {
+    ...commonVariables(),
+    monitor: monitor.name,
+    project: project.name,
+    kind,
+    url: monitor.url ?? "",
+    cause: context.cause,
+    since,
+    lasted,
+    link: `${siteUrl()}/projects/${project.pid}/monitors/${monitor.pid}`,
+    details: table([
+      row(kind, escapeHtml(monitor.name)),
+      row("Project", escapeHtml(project.name)),
+      ...(monitor.url ? [row("Address", escapeHtml(monitor.url))] : []),
+      row("Reason", escapeHtml(context.cause)),
+      row("Problem since", escapeHtml(`${since} (UTC)`)),
+      ...(lasted ? [row("Lasted", escapeHtml(lasted))] : []),
+    ]),
   };
 };

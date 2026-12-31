@@ -13,9 +13,11 @@ PLAN.md     product proposal, not approved; written before this layout
 
 Built: sign-up and sign-in, sessions and devices, projects and members, server
 monitoring (reports from an agent, charts, file changes, SSH logins, alert rules,
-alert emails, an email template editor), and the admin panel for all of it.
+alert emails, an email template editor), API monitors and scheduled-job checks with
+incidents and a members-only status page per project, and the admin panel.
 
-Not built: API monitors, scheduled-job checks, incidents, status pages.
+Checks run in a second process, the worker (`npm run dev:worker` in `backend/`).
+Alerts are email only (owner's choice); no webhooks, no public status pages.
 
 The server part was ported from the owner's PHP app "server-health". The agent is
 the owner's Bash script, in `agent/` with SSH login collection added. Its log
@@ -27,6 +29,7 @@ Needs Node 22.12+ and MySQL 8 (WampServer on the owner's computer; start it firs
 
 ```
 cd backend  && npm install && npm run db:migrate && npm run dev   # http://localhost:3000
+cd backend  && npm run dev:worker   # second terminal: runs the monitor checks
 cd frontend && npm install && npm run dev                         # http://localhost:5173
 ```
 

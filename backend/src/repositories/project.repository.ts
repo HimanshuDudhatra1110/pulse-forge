@@ -117,3 +117,11 @@ export const findProjectIdByPid = async (projectPid: string) => {
 
   return project?.id;
 };
+
+export const findProjectById = async (projectId: number) => {
+  const [project] = await db
+    .select({ pid: projects.pid, name: projects.name })
+    .from(projects)
+    .where(eq(projects.id, projectId));
+  return project;
+};

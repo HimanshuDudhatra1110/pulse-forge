@@ -3,9 +3,10 @@ import "dotenv/config";
 import app from "./app.js";
 import { closeDatabase, connectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
+
 import { sendPendingAlerts } from "./services/alertQueue.service.js";
 import { ensureTemplates } from "./services/emailTemplate.service.js";
-import { checkServers, pruneHistory } from "./services/monitor.service.js";
+import { checkServers, pruneHistory, pruneMonitors } from "./services/monitor.service.js";
 import { loadRevokedSessions } from "./services/revocation.service.js";
 import { cleanUpSessions } from "./services/session.service.js";
 
@@ -17,6 +18,7 @@ const cleanUp = async () => {
   try {
     await cleanUpSessions();
     await pruneHistory();
+    await pruneMonitors();
   } catch (error) {
     console.error("❌ Cleanup failed.", error);
   }

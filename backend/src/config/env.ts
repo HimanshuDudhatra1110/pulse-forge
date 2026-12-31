@@ -36,6 +36,10 @@ const envSchema = z.object({
   OFFLINE_MINUTES: z.coerce.number().int().min(1).max(60).default(3),
   REPORT_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 
+  // Lets monitors call private and local addresses. For development, or for
+  // watching services on your own network; never where strangers can sign up.
+  ALLOW_PRIVATE_TARGETS: z.stringbool().default(false),
+
   // Outgoing email. Without SMTP_HOST emails are written to storage/mail.
   SMTP_HOST: optional(z.string()),
   SMTP_PORT: z.preprocess(

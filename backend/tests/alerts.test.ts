@@ -300,7 +300,7 @@ describe("email templates", () => {
     ]);
     const { status, body } = await owner.browser.get("/api/admin/email-templates");
     assert.equal(status, 200);
-    assert.equal(body.templates.length, 9);
+    assert.equal(body.templates.length, 11);
   });
 
   it("strips scripts, keeps styles and variables, and checks variables", async () => {

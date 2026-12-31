@@ -6,9 +6,10 @@ import {
   listMembers,
   removeMemberKeepingAnOwner,
 } from "../repositories/member.repository.js";
-import { findUserByEmail } from "../repositories/user.repository.js";
+import { findUserByEmail, findUserByPid } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
 import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
+import { dropFromMonitorAlerts } from "./apiMonitor.service.js";
 import { requireMembership, requireOwner } from "./project.service.js";
 
 export const getMembers = async (userPid: string, projectPid: string, page: Page) => {
@@ -54,6 +55,7 @@ export const removeMember = async (
       ? await requireMembership(userPid, projectPid)
       : await requireOwner(userPid, projectPid);
 
+  const target = await findUserByPid(targetPid);
   const outcome = await removeMemberKeepingAnOwner(projectId, targetPid);
 
   if (outcome === "not-found") {
@@ -63,4 +65,6 @@ export const removeMember = async (
   if (outcome === "last-owner") {
     throw new AppError(409, "LAST_OWNER", "A project needs at least one owner");
   }
+
+  if (target) await dropFromMonitorAlerts(target.email, projectId);
 };

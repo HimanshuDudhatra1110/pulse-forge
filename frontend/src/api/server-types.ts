@@ -175,6 +175,9 @@ export interface AlertRow {
   error: string | null;
   recipients: string[];
   createdAt: string;
-  serverPid: string;
-  serverName: string;
+  // One of the two is set.
+  serverPid: string | null;
+  monitorPid: string | null;
+  projectPid: string | null;
+  sourceName: string;
 }

@@ -1,9 +1,12 @@
-import { and, asc, count, desc, eq, inArray, lt, lte, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 
 import { db } from "../config/database.js";
 import { alerts } from "../models/alert.model.js";
 import { serverAlertRules } from "../models/alertRule.model.js";
 import { type AlertState, alertStates } from "../models/alertState.model.js";
+import { monitors } from "../models/monitor.model.js";
+import { projects } from "../models/project.model.js";
+import { projectMembers } from "../models/projectMember.model.js";
 import { servers } from "../models/server.model.js";
 import { serverMembers } from "../models/serverMember.model.js";
 import { users } from "../models/user.model.js";
@@ -60,11 +63,35 @@ const summary = {
   recipients: alerts.recipients,
   createdAt: alerts.createdAt,
   serverPid: servers.pid,
-  serverName: servers.name,
+  monitorPid: monitors.pid,
+  projectPid: projects.pid,
+  sourceName: sql<string>`coalesce(${servers.name}, ${monitors.name})`,
 };
 
-const visibleTo = (userPid: string, serverPid?: string) =>
-  and(eq(users.pid, userPid), serverPid ? eq(servers.pid, serverPid) : undefined);
+// A server's alerts are for its members, a monitor's for the project's.
+const visibleTo = (userPid: string, serverPid?: string) => {
+  const me = db.select({ id: users.id }).from(users).where(eq(users.pid, userPid));
+
+  return and(
+    or(
+      inArray(
+        alerts.serverId,
+        db
+          .select({ id: serverMembers.serverId })
+          .from(serverMembers)
+          .where(inArray(serverMembers.userId, me)),
+      ),
+      inArray(
+        monitors.projectId,
+        db
+          .select({ id: projectMembers.projectId })
+          .from(projectMembers)
+          .where(inArray(projectMembers.userId, me)),
+      ),
+    ),
+    serverPid ? eq(servers.pid, serverPid) : undefined,
+  );
+};
 
 export const listAlertsForUser = async (
   userPid: string,
@@ -74,17 +101,16 @@ export const listAlertsForUser = async (
   const [total] = await db
     .select({ total: count() })
     .from(alerts)
-    .innerJoin(servers, eq(servers.id, alerts.serverId))
-    .innerJoin(serverMembers, eq(serverMembers.serverId, servers.id))
-    .innerJoin(users, eq(users.id, serverMembers.userId))
+    .leftJoin(servers, eq(servers.id, alerts.serverId))
+    .leftJoin(monitors, eq(monitors.id, alerts.monitorId))
     .where(visibleTo(userPid, serverPid));
 
   const rows = await db
     .select(summary)
     .from(alerts)
-    .innerJoin(servers, eq(servers.id, alerts.serverId))
-    .innerJoin(serverMembers, eq(serverMembers.serverId, servers.id))
-    .innerJoin(users, eq(users.id, serverMembers.userId))
+    .leftJoin(servers, eq(servers.id, alerts.serverId))
+    .leftJoin(monitors, eq(monitors.id, alerts.monitorId))
+    .leftJoin(projects, eq(projects.id, monitors.projectId))
     .where(visibleTo(userPid, serverPid))
     .orderBy(desc(alerts.createdAt), desc(alerts.id))
     .limit(page.limit)
@@ -97,10 +123,10 @@ export const findAlertForUser = async (userPid: string, alertPid: string) => {
   const [alert] = await db
     .select({ ...summary, body: alerts.body })
     .from(alerts)
-    .innerJoin(servers, eq(servers.id, alerts.serverId))
-    .innerJoin(serverMembers, eq(serverMembers.serverId, servers.id))
-    .innerJoin(users, eq(users.id, serverMembers.userId))
-    .where(and(eq(users.pid, userPid), eq(alerts.pid, alertPid)));
+    .leftJoin(servers, eq(servers.id, alerts.serverId))
+    .leftJoin(monitors, eq(monitors.id, alerts.monitorId))
+    .leftJoin(projects, eq(projects.id, monitors.projectId))
+    .where(and(visibleTo(userPid), eq(alerts.pid, alertPid)));
 
   return alert;
 };

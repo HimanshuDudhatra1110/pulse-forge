@@ -42,7 +42,7 @@ function AlertDetail({ alert, onClose }: { alert: AlertRow; onClose: () => void 
       wide
       onOpenChange={(open) => !open && onClose()}
       title={alert.subject}
-      description={`${alert.serverName} · ${formatDateTime(alert.createdAt)} · ${
+      description={`${alert.sourceName} · ${formatDateTime(alert.createdAt)} · ${
         alert.recipients.join(", ") || "no recipients"
       }`}
     >
@@ -99,7 +99,7 @@ export function AlertList({
             className: "whitespace-normal font-medium",
             cell: (alert) => alert.subject,
           },
-          { header: "Server", cell: (alert) => alert.serverName },
+          { header: "Source", cell: (alert) => alert.sourceName },
           { header: "Time", cell: (alert) => formatDateTime(alert.createdAt) },
           { header: "Email", cell: (alert) => STATUS[alert.status] },
           {

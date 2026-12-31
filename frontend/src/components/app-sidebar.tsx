@@ -14,6 +14,7 @@ import {
   PlusIcon,
   ServerIcon,
   SettingsIcon,
+  SignalIcon,
   UsersIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -42,7 +43,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -65,7 +65,8 @@ function NavItem({
   const { pathname } = useLocation();
 
   // A section stays highlighted on the pages inside it.
-  const active = pathname === to || (NESTED.has(to) && pathname.startsWith(`${to}/`));
+  const nested = NESTED.has(to) || to.endsWith("/monitors");
+  const active = pathname === to || (nested && pathname.startsWith(`${to}/`));
 
   return (
     <SidebarMenuItem>
@@ -75,18 +76,6 @@ function NavItem({
           <span>{label}</span>
         </Link>
       </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-}
-
-function ComingSoon({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton disabled tooltip={`${label} (coming soon)`}>
-        <Icon />
-        <span>{label}</span>
-      </SidebarMenuButton>
-      <SidebarMenuBadge className="text-muted-foreground">Soon</SidebarMenuBadge>
     </SidebarMenuItem>
   );
 }
@@ -165,7 +154,8 @@ export function AppSidebar({ user }: { user: User }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 <NavItem to={base} icon={LayoutDashboardIcon} label="Overview" />
-                <ComingSoon icon={ActivityIcon} label="Monitors" />
+                <NavItem to={`${base}/monitors`} icon={ActivityIcon} label="Monitors" />
+                <NavItem to={`${base}/status`} icon={SignalIcon} label="Status" />
                 <NavItem to={`${base}/members`} icon={UsersIcon} label="Members" />
                 <NavItem to={`${base}/settings`} icon={SettingsIcon} label="Settings" />
               </SidebarMenu>

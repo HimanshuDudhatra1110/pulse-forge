@@ -159,3 +159,15 @@ GET    /alerts | /alerts/:alertPid
   an email fails at once.
 - An open alert clears only when the value is 5% under its limit, so a value on
   the limit does not send alert and recovery in turns.
+
+## Monitors
+
+- `src/worker.ts` claims due monitors with `FOR UPDATE SKIP LOCKED`, so several
+  workers may run. It only records alert emails; the API process sends them.
+  Without a worker, monitors stay "Waiting".
+- A heartbeat is `GET|POST /api/v1/ping/:token` (`/fail` reports a failed job).
+- Monitor addresses come from users: `utils/http-check.ts` refuses private and
+  local ones, after DNS lookup and on every redirect. `ALLOW_PRIVATE_TARGETS=true`
+  switches that off, for development or watching your own network.
+- Uptime is computed from incidents, not from the stored checks. Time paused
+  counts as up.

@@ -7,8 +7,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 
+import { useMonitors } from "@/api/monitor-queries";
 import { useMembers, useSessions } from "@/api/queries";
-import { EmptyState, PageHeader } from "@/components/common";
+import { PageHeader } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentProject } from "@/layouts/project-layout";
@@ -45,6 +46,7 @@ function Stat({
 export function OverviewPage() {
   const project = useCurrentProject();
   const { data: members } = useMembers(project.pid);
+  const { data: monitors } = useMonitors(project.pid, 1);
   const { data: sessions } = useSessions();
   const base = `/projects/${project.pid}`;
 
@@ -59,7 +61,13 @@ export function OverviewPage() {
         </Badge>
       </PageHeader>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat
+          icon={ActivityIcon}
+          label="Monitors"
+          value={monitors?.total ?? "–"}
+          to={`${base}/monitors`}
+        />
         <Stat
           icon={UsersIcon}
           label="Members"
@@ -79,12 +87,6 @@ export function OverviewPage() {
           to="/account/sessions"
         />
       </div>
-
-      <EmptyState
-        icon={ActivityIcon}
-        title="Monitors are coming next"
-        description="API, server and scheduled job checks for this project will appear here."
-      />
     </>
   );
 }

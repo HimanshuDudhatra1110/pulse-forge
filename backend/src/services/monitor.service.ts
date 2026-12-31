@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import type { Server } from "../models/server.model.js";
 import { listAllRuleSettings, pruneAlerts } from "../repositories/alert.repository.js";
+import { pruneMonitorHistory } from "../repositories/monitor.repository.js";
 import { pruneServerData } from "../repositories/report.repository.js";
 import { listActiveServers, updateServer } from "../repositories/server.repository.js";
 import { offlineAfterMs } from "../utils/health.js";
@@ -88,4 +89,11 @@ export const pruneHistory = async (now = new Date()) => {
   );
   await pruneServerData(before);
   await pruneAlerts(before);
+};
+
+const INCIDENT_DAYS = 90;
+
+export const pruneMonitors = async (now = new Date()) => {
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  await pruneMonitorHistory(daysAgo(env.REPORT_RETENTION_DAYS), daysAgo(INCIDENT_DAYS));
 };

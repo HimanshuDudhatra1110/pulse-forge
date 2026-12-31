@@ -62,6 +62,28 @@ export const DEFAULT_TEMPLATES: Record<string, TemplateText> = {
       '<p style="margin:0;">If you can read this, alert emails will be delivered.</p>',
     ].join("\n"),
   },
+  monitor_down: {
+    name: "Monitor - down",
+    subject: "[Down] {{monitor}} ({{project}})",
+    body: [
+      tag("#c0392b", "{{kind}} down"),
+      heading("{{monitor}} is down"),
+      paragraph("{{cause}}."),
+      "<div>{{details}}</div>",
+      button("{{link}}", "View monitor"),
+    ].join("\n"),
+  },
+  monitor_recovery: {
+    name: "Monitor - recovered",
+    subject: "[Recovered] {{monitor}} ({{project}})",
+    body: [
+      tag("#1f8a5b", "Recovered"),
+      heading("{{monitor}} is up again"),
+      paragraph("It was down for {{lasted}}."),
+      "<div>{{details}}</div>",
+      button("{{link}}", "View monitor"),
+    ].join("\n"),
+  },
   server_down: {
     name: "No data - first alert",
     subject: "[Alert] No data from {{server}}",

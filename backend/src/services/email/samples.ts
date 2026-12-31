@@ -8,6 +8,7 @@ import {
 import {
   commonVariables,
   type EmailServer,
+  monitorVariables,
   noDataVariables,
   ruleVariables,
   type Variables,
@@ -95,6 +96,23 @@ export const sampleVariables = (event: string, rule: RuleKey | ""): Variables =>
       time: new Date().toUTCString(),
       ...commonVariables(),
     };
+  }
+
+  if (event.startsWith("monitor_")) {
+    return monitorVariables(
+      {
+        pid: "m1n2o3p4",
+        name: "Orders API",
+        kind: "http",
+        url: "https://api.example.com/health",
+      },
+      { pid: "p1q2r3s4", name: "Shop" },
+      {
+        cause: "Answered with status 500",
+        since: ago(900),
+        lastedSeconds: event === "monitor_recovery" ? 840 : 0,
+      },
+    );
   }
 
   const server = sampleServer();

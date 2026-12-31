@@ -14,7 +14,10 @@ export function AlertsPage() {
 
   return (
     <>
-      <PageHeader title="Alerts" description="Every alert raised for your servers.">
+      <PageHeader
+        title="Alerts"
+        description="Every alert raised for your servers and monitors."
+      >
         <Filter
           label="Server"
           value={serverPid}
@@ -33,7 +36,7 @@ export function AlertsPage() {
         <EmptyState
           icon={BellIcon}
           title="No alerts"
-          description="Alerts are off until you switch them on: open a server and go to Alert settings."
+          description="Monitors alert on their own. Server alerts are off until you switch them on, in a server's Alert settings."
         />
       )}
 

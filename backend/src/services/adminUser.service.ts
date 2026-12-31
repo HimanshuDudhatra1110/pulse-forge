@@ -28,6 +28,7 @@ import {
 } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
 import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
+import { dropFromMonitorAlerts } from "./apiMonitor.service.js";
 import { emailTaken, hashPassword, toPublicUser } from "./auth.service.js";
 import { dropServerMember } from "./serverMember.service.js";
 import { endAllSessions } from "./session.service.js";
@@ -123,6 +124,7 @@ export const editUser = async (
   if (changes.status === "disabled") {
     await endAllSessions(user.id);
     await dropFromAlerts(user.email);
+    await dropFromMonitorAlerts(user.email);
   }
 
   return getUser(userPid);
@@ -171,6 +173,9 @@ export const removeUserFromProject = async (userPid: string, projectPid: string)
   if (outcome === "last-owner") {
     throw new AppError(409, "LAST_OWNER", "A project needs at least one owner");
   }
+
+  const user = await requireAccount(userPid);
+  if (projectId) await dropFromMonitorAlerts(user.email, projectId);
 
   return getUser(userPid);
 };

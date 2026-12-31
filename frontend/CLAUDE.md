@@ -57,3 +57,6 @@ Routes: `/login`, `/register`, `/projects`, `/projects/:projectPid` (and
 `/ssh`, `/alerts`, `/members`, `/settings`), `/alerts`, `/admin/users`,
 `/admin/email-templates`
 (and `/:templatePid`), `/admin/email`, `/account/sessions`.
+
+- A project's monitoring screens (Monitors, one monitor, Status) use
+  `api/monitor-queries.ts`, which refreshes every 15 seconds.

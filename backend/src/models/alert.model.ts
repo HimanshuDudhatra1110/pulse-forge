@@ -7,7 +7,8 @@ import {
   mysqlTable,
   varchar,
 } from "drizzle-orm/mysql-core";
-import { id, moment, pid, reference } from "./columns.js";
+import { id, moment, pid } from "./columns.js";
+import { monitors } from "./monitor.model.js";
 import { servers } from "./server.model.js";
 
 // The log of alert emails, with each email exactly as it was built.
@@ -16,7 +17,11 @@ export const alerts = mysqlTable(
   {
     id: id(),
     pid: pid(),
-    serverId: reference("server_id").references(() => servers.id, {
+    // One of the two says where the alert came from.
+    serverId: int("server_id", { unsigned: true }).references(() => servers.id, {
+      onDelete: "cascade",
+    }),
+    monitorId: int("monitor_id", { unsigned: true }).references(() => monitors.id, {
       onDelete: "cascade",
     }),
     type: mysqlEnum("type", ["down", "reminder", "recovery", "alert"]).notNull(),
@@ -34,6 +39,7 @@ export const alerts = mysqlTable(
   (table) => [
     index("alerts_server_time_idx").on(table.serverId, table.createdAt),
     index("alerts_time_idx").on(table.createdAt),
+    index("alerts_monitor_idx").on(table.monitorId),
     index("alerts_due_idx").on(table.status, table.nextAttemptAt),
   ],
 );

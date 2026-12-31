@@ -12,6 +12,7 @@ import { CrashPage } from "@/pages/crash";
 import { HomePage } from "@/pages/home";
 import { LoginPage } from "@/pages/login";
 import { MembersPage } from "@/pages/members";
+import { MonitorsPage } from "@/pages/monitors";
 import { NotFoundPage } from "@/pages/not-found";
 import { OverviewPage } from "@/pages/overview";
 import { ProjectSettingsPage } from "@/pages/project-settings";
@@ -25,6 +26,7 @@ import { ServerSettingsPage } from "@/pages/server/settings";
 import { ServerSshLoginsPage } from "@/pages/server/ssh-logins";
 import { ServersPage } from "@/pages/servers";
 import { SessionsPage } from "@/pages/sessions";
+import { StatusPage } from "@/pages/status";
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +49,15 @@ export const router = createBrowserRouter([
             element: <ProjectLayout />,
             children: [
               { index: true, element: <OverviewPage /> },
+              { path: "monitors", element: <MonitorsPage /> },
+              {
+                path: "monitors/:monitorPid",
+                // Holds a chart, so it is loaded when first opened.
+                lazy: async () => ({
+                  Component: (await import("@/pages/monitor")).MonitorPage,
+                }),
+              },
+              { path: "status", element: <StatusPage /> },
               { path: "members", element: <MembersPage /> },
               { path: "settings", element: <ProjectSettingsPage /> },
             ],

@@ -44,6 +44,19 @@ const NO_DATA = {
   details: html("Table: server, hostname, IP, last data, down since"),
 };
 
+const MONITOR = {
+  monitor: plain("Monitor name"),
+  project: plain("Project name"),
+  kind: plain('"API" or "Scheduled job"'),
+  url: plain("Address being checked (APIs only)"),
+  cause: plain("What went wrong"),
+  since: plain("When the problem started (UTC)"),
+  lasted: plain("How long it lasted (recovery)"),
+  link: plain("Address of the monitor's page"),
+  details: html("Table with the facts of this outage"),
+  ...COMMON,
+};
+
 const RULE = {
   ...SERVER,
   settings_link: plain("Address of the server's Alert settings tab"),
@@ -105,6 +118,12 @@ export const EMAIL_EVENTS: Record<string, EmailEvent> = {
     "The silent server is reporting again.",
     NO_DATA,
   ),
+  monitor_down: event(
+    "Monitor - down",
+    "An API check fails, or a scheduled job does not call in.",
+    MONITOR,
+  ),
+  monitor_recovery: event("Monitor - recovered", "The monitor is up again.", MONITOR),
   rule_alert: event("Alert rule - alert", "First email when an alert rule fires.", RULE, {
     perRule: true,
   }),
