@@ -6,8 +6,10 @@ import {
   resolveRule,
 } from "../alerts/rules.js";
 import {
+  accountVariables,
   commonVariables,
   type EmailServer,
+  expiryVariables,
   monitorVariables,
   noDataVariables,
   ruleVariables,
@@ -98,6 +100,21 @@ export const sampleVariables = (event: string, rule: RuleKey | ""): Variables =>
     };
   }
 
+  if (event.startsWith("account_")) {
+    return accountVariables("Ada", "https://example.com/link", 1);
+  }
+  if (event === "monitor_expiry") {
+    return expiryVariables(
+      {
+        pid: "m1n2o3p4",
+        name: "Orders API",
+        kind: "http",
+        url: "https://api.example.com/health",
+      },
+      { pid: "p1q2r3s4", name: "Shop" },
+      { what: "SSL certificate", expires: new Date(Date.now() + 604_800_000), days: 7 },
+    );
+  }
   if (event.startsWith("monitor_")) {
     return monitorVariables(
       {

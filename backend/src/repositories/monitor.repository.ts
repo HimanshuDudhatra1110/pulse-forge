@@ -2,11 +2,13 @@ import { and, asc, count, desc, eq, gte, isNull, lt, lte, or } from "drizzle-orm
 
 import { db } from "../config/database.js";
 import {
+  incidentNotes,
   incidents,
   type Monitor,
   monitorChecks,
   monitors,
 } from "../models/monitor.model.js";
+import { users } from "../models/user.model.js";
 import type { Window } from "../utils/pagination.js";
 import { createPid, insertWithPid, PID_LENGTH } from "../utils/pid.js";
 
@@ -193,6 +195,7 @@ export const listIncidents = async (
       startedAt: incidents.startedAt,
       resolvedAt: incidents.resolvedAt,
       cause: incidents.cause,
+      acknowledgedAt: incidents.acknowledgedAt,
       monitorPid: monitors.pid,
       monitorName: monitors.name,
     })
@@ -209,4 +212,79 @@ export const listIncidents = async (
 export const pruneMonitorHistory = async (checksBefore: Date, incidentsBefore: Date) => {
   await db.delete(monitorChecks).where(lt(monitorChecks.checkedAt, checksBefore));
   await db.delete(incidents).where(lt(incidents.resolvedAt, incidentsBefore));
+};
+
+// Takes API monitors whose dates were last read before `cutoff`.
+export const claimExpiryChecks = (now: Date, cutoff: Date, limit: number) =>
+  db.transaction(async (tx) => {
+    const due = await tx
+      .select()
+      .from(monitors)
+      .where(
+        and(
+          eq(monitors.kind, "http"),
+          eq(monitors.status, "active"),
+          or(isNull(monitors.expiryCheckedAt), lt(monitors.expiryCheckedAt, cutoff)),
+        ),
+      )
+      .limit(limit)
+      .for("update", { skipLocked: true });
+
+    for (const monitor of due) {
+      await tx
+        .update(monitors)
+        .set({ expiryCheckedAt: now, updatedAt: monitor.updatedAt })
+        .where(eq(monitors.id, monitor.id));
+    }
+
+    return due;
+  });
+
+export const findIncident = async (projectId: number, incidentPid: string) => {
+  const [incident] = await db
+    .select({
+      id: incidents.id,
+      pid: incidents.pid,
+      startedAt: incidents.startedAt,
+      resolvedAt: incidents.resolvedAt,
+      cause: incidents.cause,
+      acknowledgedAt: incidents.acknowledgedAt,
+      acknowledgedBy: users.name,
+      monitorPid: monitors.pid,
+      monitorName: monitors.name,
+    })
+    .from(incidents)
+    .innerJoin(monitors, eq(monitors.id, incidents.monitorId))
+    .leftJoin(users, eq(users.id, incidents.acknowledgedBy))
+    .where(and(eq(monitors.projectId, projectId), eq(incidents.pid, incidentPid)));
+  return incident;
+};
+
+export const acknowledgeIncident = async (incidentId: number, userId: number) => {
+  await db
+    .update(incidents)
+    .set({ acknowledgedBy: userId, acknowledgedAt: new Date() })
+    .where(and(eq(incidents.id, incidentId), isNull(incidents.acknowledgedAt)));
+};
+
+export const listIncidentNotes = (incidentId: number) =>
+  db
+    .select({
+      body: incidentNotes.body,
+      createdAt: incidentNotes.createdAt,
+      author: users.name,
+    })
+    .from(incidentNotes)
+    .leftJoin(users, eq(users.id, incidentNotes.userId))
+    .where(eq(incidentNotes.incidentId, incidentId))
+    .orderBy(asc(incidentNotes.createdAt), asc(incidentNotes.id));
+
+export const addIncidentNote = async (
+  incidentId: number,
+  userId: number | null,
+  body: string,
+) => {
+  await db
+    .insert(incidentNotes)
+    .values({ incidentId, userId, body, createdAt: new Date() });
 };

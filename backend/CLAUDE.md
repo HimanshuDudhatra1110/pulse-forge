@@ -171,3 +171,15 @@ GET    /alerts | /alerts/:alertPid
   switches that off, for development or watching your own network.
 - Uptime is computed from incidents, not from the stored checks. Time paused
   counts as up.
+
+## Maintenance, expiry, account links
+
+- A maintenance window belongs to a project or a server. Monitors open no
+  incident during one; a server is not judged at all, so its event alerts
+  arrive afterwards. Recovery emails are always sent.
+- The worker also reads each API monitor's certificate and domain dates once a
+  day (RDAP; some country endings give none) and warns at the days chosen on the
+  monitor (30, 14, 7 and 1 unless changed).
+- Verify and reset links are one-time, stored hashed, with the secret after `#`.
+  New accounts must verify when `REQUIRE_EMAIL_VERIFICATION` is true, or unset
+  with SMTP configured. Accounts an admin creates count as verified.

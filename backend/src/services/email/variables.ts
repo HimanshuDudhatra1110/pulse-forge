@@ -295,3 +295,35 @@ export const monitorVariables = (
     ]),
   };
 };
+
+export const accountVariables = (
+  name: string,
+  link: string,
+  hours: number,
+): Variables => ({
+  ...commonVariables(),
+  name,
+  link,
+  expires: hours === 1 ? "1 hour" : `${hours} hours`,
+});
+
+export const expiryVariables = (
+  monitor: EmailMonitor,
+  project: { pid: string; name: string },
+  context: { what: string; expires: Date; days: number },
+): Variables => ({
+  ...commonVariables(),
+  monitor: monitor.name,
+  project: project.name,
+  url: monitor.url ?? "",
+  what: context.what,
+  days: plural(context.days, "day"),
+  expires: formatTime(context.expires, "UTC"),
+  link: `${siteUrl()}/projects/${project.pid}/monitors/${monitor.pid}`,
+  details: table([
+    row("Monitor", escapeHtml(monitor.name)),
+    row("Project", escapeHtml(project.name)),
+    row("Address", escapeHtml(monitor.url ?? "")),
+    row("Expires", escapeHtml(`${formatTime(context.expires, "UTC")} (UTC)`)),
+  ]),
+});

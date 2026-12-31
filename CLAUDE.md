@@ -14,7 +14,9 @@ PLAN.md     product proposal, not approved; written before this layout
 Built: sign-up and sign-in, sessions and devices, projects and members, server
 monitoring (reports from an agent, charts, file changes, SSH logins, alert rules,
 alert emails, an email template editor), API monitors and scheduled-job checks with
-incidents and a members-only status page per project, and the admin panel.
+incidents and a members-only status page per project, SSL certificate and domain
+expiry warnings, maintenance windows, incident notes and acknowledge, a
+dashboard, forgot password and email verification, and the admin panel.
 
 Checks run in a second process, the worker (`npm run dev:worker` in `backend/`).
 Alerts are email only (owner's choice); no webhooks, no public status pages.

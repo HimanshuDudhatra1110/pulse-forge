@@ -36,6 +36,20 @@
       "when": 1798730373929,
       "tag": "0004_clear_tinkerer",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1798731070853,
+      "tag": "0005_mean_vermin",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1798732223719,
+      "tag": "0006_loud_monster_badoon",
+      "breakpoints": true
     }
   ]
 }

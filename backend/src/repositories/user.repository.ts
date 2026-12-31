@@ -29,6 +29,7 @@ export const createUser = async (data: {
   email: string;
   password: string;
   role?: "USER" | "ADMIN";
+  isEmailVerified?: boolean;
 }) => {
   const pid = await insertWithPid(PID_LENGTH, (pid) =>
     db.insert(users).values({ ...data, pid }),
@@ -53,6 +54,7 @@ export const updateUser = async (
     password: string;
     role: "USER" | "ADMIN";
     status: "active" | "disabled";
+    isEmailVerified: boolean;
   }>,
 ) => {
   await db.update(users).set(changes).where(eq(users.id, userId));

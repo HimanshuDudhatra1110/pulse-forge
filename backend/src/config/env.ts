@@ -40,6 +40,13 @@ const envSchema = z.object({
   // watching services on your own network; never where strangers can sign up.
   ALLOW_PRIVATE_TARGETS: z.stringbool().default(false),
 
+  // Where domain expiry dates are asked. Empty switches the lookup off.
+  DOMAIN_LOOKUP_URL: z.string().default("https://rdap.org/domain/"),
+
+  // New accounts must confirm their address before signing in. Left unset, it
+  // is on when a mail server is configured.
+  REQUIRE_EMAIL_VERIFICATION: optional(z.stringbool()),
+
   // Outgoing email. Without SMTP_HOST emails are written to storage/mail.
   SMTP_HOST: optional(z.string()),
   SMTP_PORT: z.preprocess(

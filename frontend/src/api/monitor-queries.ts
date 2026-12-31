@@ -25,6 +25,10 @@ export interface Monitor {
   graceSeconds: number;
   failureThreshold: number;
   alertEmails: string[];
+  expiryAlerts: boolean;
+  expiryDays: number[];
+  sslExpiresAt: string | null;
+  domainExpiresAt: string | null;
   // Heartbeats only, and only for owners.
   pingUrl: string | null;
   lastCheckedAt: string | null;
@@ -44,6 +48,7 @@ export interface Incident {
   startedAt: string;
   resolvedAt: string | null;
   cause: string;
+  acknowledgedAt: string | null;
   monitorPid: string;
   monitorName: string;
 }

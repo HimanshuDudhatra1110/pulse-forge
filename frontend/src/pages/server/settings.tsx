@@ -12,6 +12,7 @@ import {
 } from "@/api/server-queries";
 import { ConfirmAction, ErrorMessage, Field, Spinner } from "@/components/common";
 import { CredentialsBlock } from "@/components/credentials";
+import { MaintenanceSection } from "@/components/maintenance-section";
 import { SidePanel } from "@/components/side-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -284,6 +285,10 @@ export function ServerSettingsPage() {
       <Details key={server.pid} />
       <LinkedProjects />
       <AgentCredentials />
+      <MaintenanceSection
+        base={`/servers/${server.pid}`}
+        canManage={server.role === "owner"}
+      />
 
       {server.role === "owner" && (
         <Card className="border-destructive/40">

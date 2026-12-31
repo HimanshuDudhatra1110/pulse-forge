@@ -25,3 +25,14 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Enter your current password").max(200),
   newPassword: registerSchema.shape.password,
 });
+
+export const emailOnlySchema = z.object({ email: registerSchema.shape.email });
+
+const token = z.string().min(1, "The link is incomplete").max(100);
+
+export const tokenSchema = z.object({ token });
+
+export const resetPasswordSchema = z.object({
+  token,
+  password: registerSchema.shape.password,
+});

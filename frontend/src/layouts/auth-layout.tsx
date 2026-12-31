@@ -12,13 +12,13 @@ const POINTS = [
   "See every signed-in device and log any of them out",
 ];
 
-export function AuthLayout() {
+export function AuthLayout({ anyone = false }: { anyone?: boolean }) {
   const { data: user, isPending } = useMe();
   const location = useLocation();
 
   if (isPending) return <Loading />;
   // Go back to the page that asked for sign-in.
-  if (user) return <Navigate to={location.state?.from ?? "/"} replace />;
+  if (user && !anyone) return <Navigate to={location.state?.from ?? "/"} replace />;
 
   return (
     <div className="grid min-h-svh lg:grid-cols-2">

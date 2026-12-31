@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   FolderKanbanIcon,
+  GaugeIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   LogOutIcon,
@@ -166,6 +167,7 @@ export function AppSidebar({ user }: { user: User }) {
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              <NavItem to="/" icon={GaugeIcon} label="Dashboard" />
               <NavItem to="/projects" icon={FolderKanbanIcon} label="All projects" />
               <NavItem to="/servers" icon={ServerIcon} label="Servers" />
               <NavItem to="/alerts" icon={BellIcon} label="Alerts" />

@@ -80,6 +80,8 @@ export const addUser = async (data: {
     const user = await createUser({
       ...data,
       password: await hashPassword(data.password),
+      // The admin vouches for the address.
+      isEmailVerified: true,
     });
     return getUser(user.pid);
   } catch (error) {

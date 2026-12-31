@@ -16,6 +16,8 @@ export type ErrorCode =
   | "ACCOUNT_DISABLED"
   | "OWN_ACCOUNT"
   | "WRONG_PASSWORD"
+  | "LINK_INVALID"
+  | "EMAIL_NOT_VERIFIED"
   | "ALREADY_MEMBER"
   | "LAST_OWNER"
   | "RATE_LIMITED"

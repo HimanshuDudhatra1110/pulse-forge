@@ -46,6 +46,12 @@ const http = {
   timeoutMs: whole(1000, 30_000),
   intervalSeconds: whole(60, DAY),
   failureThreshold: whole(1, 10),
+  expiryAlerts: z.boolean(),
+  expiryDays: z
+    .array(whole(1, 365))
+    .min(1, "Choose at least one day")
+    .max(10)
+    .transform((days) => [...new Set(days)].sort((a, b) => b - a)),
 };
 
 const heartbeat = {
@@ -64,6 +70,8 @@ export const createMonitorSchema = z.discriminatedUnion("kind", [
     timeoutMs: http.timeoutMs.default(10_000),
     intervalSeconds: http.intervalSeconds.default(300),
     failureThreshold: http.failureThreshold.default(2),
+    expiryAlerts: http.expiryAlerts.default(true),
+    expiryDays: http.expiryDays.optional(),
   }),
   z.object({
     kind: z.literal("heartbeat"),

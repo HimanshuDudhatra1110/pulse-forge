@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { type StatusMonitor, useIncidents, useStatusPage } from "@/api/monitor-queries";
 import { EmptyState, ErrorMessage, Loading, PageHeader } from "@/components/common";
+import { MaintenanceSection } from "@/components/maintenance-section";
 import { IncidentTable, StateBadge } from "@/components/monitor-parts";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCurrentProject } from "@/layouts/project-layout";
@@ -105,6 +106,13 @@ export function StatusPage() {
             />
           )}
         </>
+      )}
+
+      {data && (
+        <MaintenanceSection
+          base={`/projects/${project.pid}`}
+          canManage={project.role === "owner"}
+        />
       )}
     </>
   );

@@ -1,9 +1,11 @@
 import { env } from "../config/env.js";
 import type { Server } from "../models/server.model.js";
 import { listAllRuleSettings, pruneAlerts } from "../repositories/alert.repository.js";
+import { findOpenWindow } from "../repositories/maintenance.repository.js";
 import { pruneMonitorHistory } from "../repositories/monitor.repository.js";
 import { pruneServerData } from "../repositories/report.repository.js";
 import { listActiveServers, updateServer } from "../repositories/server.repository.js";
+import { pruneUserTokens } from "../repositories/userToken.repository.js";
 import { offlineAfterMs } from "../utils/health.js";
 import { evaluateServer } from "./alerts/engine.js";
 import { type ResolvedRule, resolveRule, type StoredChoices } from "./alerts/rules.js";
@@ -71,6 +73,9 @@ export const checkServers = async (now = new Date()) => {
     const own = choices.get(server.id) ?? new Map<string, StoredChoices>();
 
     try {
+      // Planned work: nothing is judged until it is over.
+      if (await findOpenWindow({ serverId: server.id }, now)) continue;
+
       await checkSilence(server, resolveRule("no_data", own.get("no_data")), now);
 
       // A silent server is covered by "no data"; its other alerts keep their state.
@@ -89,6 +94,7 @@ export const pruneHistory = async (now = new Date()) => {
   );
   await pruneServerData(before);
   await pruneAlerts(before);
+  await pruneUserTokens(now);
 };
 
 const INCIDENT_DAYS = 90;

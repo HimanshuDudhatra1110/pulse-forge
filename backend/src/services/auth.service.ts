@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 
+import { env } from "../config/env.js";
 import AppError from "../errors/AppError.js";
 import {
   createUser,
@@ -11,10 +12,15 @@ import {
 } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
 import type { ClientInfo } from "../utils/request.js";
+import { sendAccountLink } from "./account.service.js";
+import { mailSettings } from "./mail.service.js";
 import { endAllSessions, startSession } from "./session.service.js";
 import type { AuthContext } from "./token.service.js";
 
 const HASH_ROUNDS = 10;
+
+export const verificationRequired = () =>
+  env.REQUIRE_EMAIL_VERIFICATION ?? mailSettings().configured;
 
 export const hashPassword = (password: string) => bcrypt.hash(password, HASH_ROUNDS);
 
@@ -55,6 +61,15 @@ export const register = async (
     throw error;
   }
 
+  // Not signed in yet: the link in the email comes first. Sending is not
+  // awaited, and a failure can be retried from the sign-in page.
+  if (verificationRequired()) {
+    sendAccountLink(user, "verify").catch((error) =>
+      console.error("Sending a verification email failed.", error),
+    );
+    return { user: toPublicUser(user), tokens: null };
+  }
+
   return { user: toPublicUser(user), tokens: await startSession(user, client) };
 };
 
@@ -72,6 +87,14 @@ export const login = async (
   // Said only to someone who knows the password.
   if (found.status === "disabled") {
     throw new AppError(403, "ACCOUNT_DISABLED", "This account has been disabled");
+  }
+
+  if (verificationRequired() && !found.isEmailVerified) {
+    throw new AppError(
+      403,
+      "EMAIL_NOT_VERIFIED",
+      "Confirm your email address first, using the link we sent",
+    );
   }
 
   return { user: toPublicUser(found), tokens: await startSession(found, client) };

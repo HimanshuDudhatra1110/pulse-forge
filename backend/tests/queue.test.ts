@@ -12,7 +12,7 @@ describe("alert email queue", () => {
   let app: Awaited<ReturnType<typeof startTestApp>>;
 
   before(async () => {
-    app = await startTestApp();
+    app = await startTestApp({ REQUIRE_EMAIL_VERIFICATION: "false" });
     const owner = await signUp(app.url, "Ada");
     await owner.browser.post("/api/servers", { name: "db-1" });
   });

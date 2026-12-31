@@ -6,10 +6,12 @@ import {
   json,
   mysqlEnum,
   mysqlTable,
+  text,
   varchar,
 } from "drizzle-orm/mysql-core";
 import { bigId, id, moment, pid, reference, timestamps } from "./columns.js";
 import { projects } from "./project.model.js";
+import { users } from "./user.model.js";
 
 // Something a project watches: an API that is called, or a scheduled job that
 // calls in ("heartbeat").
@@ -49,6 +51,16 @@ export const monitors = mysqlTable(
     lastCheckedAt: moment("last_checked_at"),
     lastLatencyMs: int("last_latency_ms"),
     lastError: varchar("last_error", { length: 300 }),
+    // Certificate and domain warnings, read once a day.
+    expiryAlerts: boolean("expiry_alerts").notNull().default(true),
+    // Days before an expiry to send an email. Null: the usual ones.
+    expiryDays: json("expiry_days").$type<number[]>(),
+    sslExpiresAt: moment("ssl_expires_at"),
+    domainExpiresAt: moment("domain_expires_at"),
+    expiryCheckedAt: moment("expiry_checked_at"),
+    // The last "days left" mark an email went out for.
+    sslWarnedDays: int("ssl_warned_days"),
+    domainWarnedDays: int("domain_warned_days"),
     ...timestamps(),
   },
   (table) => [
@@ -88,9 +100,31 @@ export const incidents = mysqlTable(
     startedAt: moment("started_at").notNull(),
     resolvedAt: moment("resolved_at"),
     cause: varchar("cause", { length: 300 }).notNull(),
+    // Who said they are on it.
+    acknowledgedBy: int("acknowledged_by", { unsigned: true }).references(
+      () => users.id,
+      { onDelete: "set null" },
+    ),
+    acknowledgedAt: moment("acknowledged_at"),
   },
   (table) => [index("incidents_monitor_idx").on(table.monitorId, table.startedAt)],
 );
 
 export type Monitor = typeof monitors.$inferSelect;
 export type Incident = typeof incidents.$inferSelect;
+
+export const incidentNotes = mysqlTable(
+  "incident_notes",
+  {
+    id: id(),
+    incidentId: reference("incident_id").references(() => incidents.id, {
+      onDelete: "cascade",
+    }),
+    userId: int("user_id", { unsigned: true }).references(() => users.id, {
+      onDelete: "set null",
+    }),
+    body: text("body").notNull(),
+    createdAt: moment("created_at").notNull(),
+  },
+  (table) => [index("incident_notes_incident_idx").on(table.incidentId)],
+);

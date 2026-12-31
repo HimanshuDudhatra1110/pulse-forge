@@ -23,6 +23,7 @@ import {
   editMonitorSchemas,
   type NewMonitorInput,
 } from "../validators/apiMonitor.validator.js";
+import { WARN_AT_DAYS } from "./expiry.service.js";
 import { deadline } from "./monitorState.service.js";
 import { requireMembership, requireOwner } from "./project.service.js";
 
@@ -50,6 +51,10 @@ const toPublic = (monitor: Monitor, role: "owner" | "member") => ({
   intervalSeconds: monitor.intervalSeconds,
   graceSeconds: monitor.graceSeconds,
   failureThreshold: monitor.failureThreshold,
+  expiryAlerts: monitor.expiryAlerts,
+  expiryDays: monitor.expiryDays ?? WARN_AT_DAYS,
+  sslExpiresAt: monitor.sslExpiresAt,
+  domainExpiresAt: monitor.domainExpiresAt,
   alertEmails: monitor.alertEmails,
   pingUrl: monitor.token && role === "owner" ? pingUrl(monitor.token) : null,
   lastCheckedAt: monitor.lastCheckedAt,
@@ -163,6 +168,18 @@ export const editMonitor = async (
     // A new address is checked at once; a new schedule restarts the deadline.
     if (monitor.kind === "http") {
       Object.assign(changes, { nextCheckAt: new Date(), failures: 0 });
+      // New days are looked at right away, not tomorrow.
+      if (changes.expiryDays) Object.assign(changes, { expiryCheckedAt: null });
+      // Another address has other dates.
+      if (changes.url && changes.url !== monitor.url) {
+        Object.assign(changes, {
+          expiryCheckedAt: null,
+          sslExpiresAt: null,
+          domainExpiresAt: null,
+          sslWarnedDays: null,
+          domainWarnedDays: null,
+        });
+      }
     } else if (monitor.state !== "down") {
       changes.nextCheckAt = deadline(
         { ...monitor, ...changes } as Monitor,

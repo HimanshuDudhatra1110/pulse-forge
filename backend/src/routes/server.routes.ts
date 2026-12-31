@@ -1,9 +1,9 @@
 import { Router } from "express";
-
 import {
   getAlertRulesController,
   saveAlertRulesController,
 } from "../controllers/alert.controller.js";
+import { maintenanceControllers } from "../controllers/maintenance.controller.js";
 import {
   addServerMemberController,
   createServerController,
@@ -25,6 +25,7 @@ import {
   sshLoginsController,
 } from "../controllers/serverData.controller.js";
 import validate from "../middlewares/validate.middleware.js";
+import { maintenanceSchema } from "../validators/maintenance.validator.js";
 import { memberSchema } from "../validators/project.validator.js";
 import {
   alertRulesSchema,
@@ -61,5 +62,10 @@ router.put(
   validate(alertRulesSchema),
   saveAlertRulesController,
 );
+
+const maintenance = maintenanceControllers("server");
+router.get("/:serverPid/maintenance", maintenance.list);
+router.post("/:serverPid/maintenance", validate(maintenanceSchema), maintenance.create);
+router.delete("/:serverPid/maintenance/:windowPid", maintenance.remove);
 
 export default router;

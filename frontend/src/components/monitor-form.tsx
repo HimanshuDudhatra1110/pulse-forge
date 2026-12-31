@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 function Choice({
   label,
@@ -60,6 +61,45 @@ const UNITS: [string, string][] = [
   ["86400", "days"],
 ];
 
+const WARN_DAYS = [60, 30, 14, 7, 3, 1];
+
+// Which "days before" to send an email at.
+function DayPicker({
+  value,
+  onChange,
+}: {
+  value: number[];
+  onChange: (days: number[]) => void;
+}) {
+  // A day set through the API still shows, so it can be taken off.
+  const options = [...new Set([...WARN_DAYS, ...value])].sort((a, b) => b - a);
+
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm font-medium">Email me this many days before</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((day) => {
+          const chosen = value.includes(day);
+          return (
+            <Button
+              key={day}
+              type="button"
+              size="sm"
+              variant={chosen ? "default" : "outline"}
+              aria-pressed={chosen}
+              onClick={() =>
+                onChange(chosen ? value.filter((d) => d !== day) : [...value, day])
+              }
+            >
+              {day === 1 ? "1 day" : `${day} days`}
+            </Button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 // The largest unit that divides the period evenly.
 const unitOf = (seconds: number) =>
   seconds % 86_400 === 0 ? 86_400 : seconds % 3600 === 0 ? 3600 : 60;
@@ -78,6 +118,8 @@ export function MonitorForm({
   const [kind, setKind] = useState(monitor?.kind ?? "http");
   const [method, setMethod] = useState<string>(monitor?.method ?? "GET");
   const [every, setEvery] = useState(String(monitor?.intervalSeconds ?? 300));
+  const [expiry, setExpiry] = useState(monitor?.expiryAlerts ?? true);
+  const [days, setDays] = useState(monitor?.expiryDays ?? [30, 14, 7, 1]);
   const period = monitor?.intervalSeconds ?? 86_400;
   const [unit, setUnit] = useState(String(unitOf(period)));
   const fields = save.error instanceof ApiError ? save.error.fields : {};
@@ -102,6 +144,9 @@ export function MonitorForm({
             keyword: text("keyword") || null,
             timeoutMs: Number(text("timeout")) * 1000,
             failureThreshold: Number(text("failureThreshold")),
+            expiryAlerts: expiry,
+            // Kept as it was while the warnings are off.
+            ...(expiry && { expiryDays: days }),
           }
         : {
             intervalSeconds: Number(text("period")) * Number(unit),
@@ -207,6 +252,14 @@ export function MonitorForm({
               defaultValue={monitor?.failureThreshold ?? 2}
               error={fields.failureThreshold}
             />
+            <Label className="justify-between gap-3">
+              Warn before the SSL certificate or domain runs out
+              <Switch checked={expiry} onCheckedChange={setExpiry} />
+            </Label>
+            {expiry && <DayPicker value={days} onChange={setDays} />}
+            {expiry && fields.expiryDays && (
+              <p className="text-sm text-destructive">{fields.expiryDays}</p>
+            )}
           </>
         ) : (
           <>

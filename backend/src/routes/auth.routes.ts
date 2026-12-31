@@ -2,11 +2,15 @@ import { Router } from "express";
 
 import {
   changePasswordController,
+  forgotPasswordController,
   loginController,
   logoutController,
   meController,
   refreshController,
   registerController,
+  resendVerificationController,
+  resetPasswordController,
+  verifyEmailController,
 } from "../controllers/auth.controller.js";
 import {
   listSessionsController,
@@ -17,8 +21,11 @@ import { authRateLimit } from "../middlewares/rateLimit.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 import {
   changePasswordSchema,
+  emailOnlySchema,
   loginSchema,
   registerSchema,
+  resetPasswordSchema,
+  tokenSchema,
 } from "../validators/auth.validator.js";
 
 const router = Router();
@@ -35,6 +42,27 @@ router.post(
   validate(loginSchema),
   loginController,
 );
+// Every request can send an email or try a link, so all of them count.
+const linkLimit = authRateLimit({ skipSuccessfulRequests: false });
+router.post(
+  "/forgot-password",
+  linkLimit,
+  validate(emailOnlySchema),
+  forgotPasswordController,
+);
+router.post(
+  "/resend-verification",
+  linkLimit,
+  validate(emailOnlySchema),
+  resendVerificationController,
+);
+router.post(
+  "/reset-password",
+  linkLimit,
+  validate(resetPasswordSchema),
+  resetPasswordController,
+);
+router.post("/verify-email", linkLimit, validate(tokenSchema), verifyEmailController);
 router.post("/refresh", refreshController);
 router.post("/logout", logoutController);
 

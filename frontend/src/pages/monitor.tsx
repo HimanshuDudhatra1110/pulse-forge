@@ -19,7 +19,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useCurrentProject } from "@/layouts/project-layout";
-import { formatDateTime, formatEvery, formatUptimePercent } from "@/lib/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatEvery,
+  formatUptimePercent,
+} from "@/lib/format";
 
 const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
 
@@ -163,6 +168,19 @@ export function MonitorPage() {
           value={formatUptimePercent(uptime.month)}
         />
       </div>
+
+      {(monitor.sslExpiresAt || monitor.domainExpiresAt) && (
+        <p className="text-sm text-muted-foreground">
+          {[
+            monitor.sslExpiresAt &&
+              `SSL certificate runs out ${formatDate(monitor.sslExpiresAt)}`,
+            monitor.domainExpiresAt &&
+              `Domain runs out ${formatDate(monitor.domainExpiresAt)}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
 
       {monitor.pingUrl && (
         <Card className="gap-2">

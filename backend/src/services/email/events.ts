@@ -57,6 +57,13 @@ const MONITOR = {
   ...COMMON,
 };
 
+const ACCOUNT = {
+  name: plain("The person's name"),
+  link: plain("The one-time link"),
+  expires: plain('How long the link works, e.g. "1 hour"'),
+  ...COMMON,
+};
+
 const RULE = {
   ...SERVER,
   settings_link: plain("Address of the server's Alert settings tab"),
@@ -124,6 +131,30 @@ export const EMAIL_EVENTS: Record<string, EmailEvent> = {
     MONITOR,
   ),
   monitor_recovery: event("Monitor - recovered", "The monitor is up again.", MONITOR),
+  monitor_expiry: event(
+    "Monitor - expiry warning",
+    "A certificate or domain is close to running out.",
+    {
+      monitor: plain("Monitor name"),
+      project: plain("Project name"),
+      url: plain("Address being checked"),
+      what: plain('"SSL certificate" or "Domain"'),
+      days: plain('Time left, e.g. "7 days"'),
+      expires: plain("When it runs out (UTC)"),
+      link: plain("Address of the monitor's page"),
+      details: html("Table with the facts"),
+      ...COMMON,
+    },
+  ),
+  account_verify: event("Account - confirm email", "Sent to a new account.", ACCOUNT, {
+    required: ["link"],
+  }),
+  account_reset: event(
+    "Account - reset password",
+    "Sent when someone forgot their password.",
+    ACCOUNT,
+    { required: ["link"] },
+  ),
   rule_alert: event("Alert rule - alert", "First email when an alert rule fires.", RULE, {
     perRule: true,
   }),

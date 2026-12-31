@@ -4,6 +4,11 @@ import { AppLayout } from "@/layouts/app-layout";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { ProjectLayout } from "@/layouts/project-layout";
 import { ServerLayout } from "@/layouts/server-layout";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from "@/pages/account-links";
 import { EmailSettingsPage } from "@/pages/admin/email-settings";
 import { EmailTemplatesPage } from "@/pages/admin/email-templates";
 import { UsersPage } from "@/pages/admin/users";
@@ -37,6 +42,15 @@ export const router = createBrowserRouter([
         children: [
           { path: "/login", element: <LoginPage /> },
           { path: "/register", element: <RegisterPage /> },
+          { path: "/forgot-password", element: <ForgotPasswordPage /> },
+        ],
+      },
+      {
+        // Links from emails work whether or not someone is signed in.
+        element: <AuthLayout anyone />,
+        children: [
+          { path: "/reset-password", element: <ResetPasswordPage /> },
+          { path: "/verify-email", element: <VerifyEmailPage /> },
         ],
       },
       {

@@ -4,6 +4,7 @@ import { logAlert } from "../repositories/alert.repository.js";
 import { findProjectById } from "../repositories/project.repository.js";
 import type { AlertContext, EmailType, RuleKey } from "./alerts/rules.js";
 import {
+  expiryVariables,
   type MonitorContext,
   monitorVariables,
   noDataVariables,
@@ -93,6 +94,25 @@ export const notifyMonitor = async (
   await deliver(
     { monitorId: monitor.id, alertEmails: monitor.alertEmails, what: "monitor" },
     type,
+    null,
+    email,
+  );
+};
+
+export const notifyExpiry = async (
+  monitor: Monitor,
+  context: { what: string; expires: Date; days: number },
+) => {
+  const project = await findProjectById(monitor.projectId);
+  if (!project) return;
+
+  const email = await renderEmail(
+    "monitor_expiry",
+    expiryVariables(monitor, project, context),
+  );
+  await deliver(
+    { monitorId: monitor.id, alertEmails: monitor.alertEmails, what: "monitor" },
+    "alert",
     null,
     email,
   );

@@ -46,7 +46,8 @@ export const useSignIn = (path: "login" | "register") => {
 
   return useMutation({
     mutationFn: (input: { name?: string; email: string; password: string }) =>
-      request<{ user: User }>("POST", `/auth/${path}`, input),
+      // A new account may have to confirm its address before it is signed in.
+      request<{ user: User | null; verify?: boolean }>("POST", `/auth/${path}`, input),
     onSuccess: ({ user }) => client.setQueryData(keys.me, user),
   });
 };
@@ -185,3 +186,11 @@ export const useChangePassword = () => {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.sessions }),
   });
 };
+
+export const useAccountLink = (
+  path: "forgot-password" | "resend-verification" | "reset-password" | "verify-email",
+) =>
+  useMutation({
+    mutationFn: (input: { email?: string; token?: string; password?: string }) =>
+      request<{ message: string }>("POST", `/auth/${path}`, input),
+  });

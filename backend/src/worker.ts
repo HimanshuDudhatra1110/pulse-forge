@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import { closeDatabase, connectDatabase } from "./config/database.js";
 import { runDueChecks } from "./services/checkRunner.service.js";
+import { runExpiryChecks } from "./services/expiry.service.js";
 
 // Runs the API and cron-job checks, apart from the web server so a slow check
 // never slows a request. Several may run side by side.
@@ -33,7 +34,9 @@ const start = async () => {
   while (!stopping) {
     try {
       // More may be waiting after a full batch, so go straight on.
-      if (await runDueChecks()) continue;
+      const checked = await runDueChecks();
+      const dated = await runExpiryChecks();
+      if (checked || dated) continue;
     } catch (error) {
       console.error("❌ Running checks failed.", error);
     }

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import AppError from "../errors/AppError.js";
+import { requestLink, resetPassword, verifyEmail } from "../services/account.service.js";
 import {
   changePassword,
   getCurrentUser,
@@ -30,8 +31,8 @@ const setSignInCookies = (
 export const registerController = async (req: Request, res: Response) => {
   const { user, tokens } = await register(req.body, getClientInfo(req));
 
-  setSignInCookies(res, tokens);
-  res.status(201).json({ user });
+  if (tokens) setSignInCookies(res, tokens);
+  res.status(201).json(tokens ? { user } : { user: null, verify: true });
 };
 
 export const loginController = async (req: Request, res: Response) => {
@@ -76,4 +77,26 @@ export const meController = async (req: Request, res: Response) => {
 export const changePasswordController = async (req: Request, res: Response) => {
   await changePassword(getAuth(req), req.body);
   res.json({ message: "Password changed" });
+};
+
+// The same answer whether or not the address has an account.
+const linkController =
+  (kind: "verify" | "reset") => async (req: Request, res: Response) => {
+    requestLink(req.body.email, kind).catch((error) =>
+      console.error(`Sending a ${kind} email failed.`, error),
+    );
+    res.json({ message: "If that address has an account, an email is on its way" });
+  };
+
+export const forgotPasswordController = linkController("reset");
+export const resendVerificationController = linkController("verify");
+
+export const resetPasswordController = async (req: Request, res: Response) => {
+  await resetPassword(req.body.token, req.body.password);
+  res.json({ message: "Password changed" });
+};
+
+export const verifyEmailController = async (req: Request, res: Response) => {
+  await verifyEmail(req.body.token);
+  res.json({ message: "Email confirmed" });
 };

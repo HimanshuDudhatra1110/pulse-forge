@@ -45,7 +45,7 @@ const MAX_BODY = 512 * 1024;
 
 // Judged on the address actually connected to, so a public name that points at
 // a private address is caught too.
-const safeLookup: LookupFunction = (hostname, options, callback) => {
+export const safeLookup: LookupFunction = (hostname, options, callback) => {
   lookup(hostname, { ...options, all: true }, (error, addresses) => {
     if (error) return callback(error, "");
     if (addresses.some((a) => isBlockedAddress(a.address))) {

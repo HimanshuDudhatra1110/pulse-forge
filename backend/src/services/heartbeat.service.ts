@@ -10,7 +10,7 @@ export const recordHeartbeat = async (token: string, ok: boolean) => {
 
   const now = new Date();
   await recordResult(
-    monitor.id,
+    monitor,
     {
       ok,
       statusCode: null,

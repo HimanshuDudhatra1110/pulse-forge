@@ -2,6 +2,7 @@
 // incidents and its alert emails.
 
 import type { Monitor } from "../models/monitor.model.js";
+import { findOpenWindow } from "../repositories/maintenance.repository.js";
 import { changeMonitor, type Outcome } from "../repositories/monitor.repository.js";
 import type { CheckResult } from "../utils/http-check.js";
 import { notifyMonitor } from "./notifier.service.js";
@@ -11,10 +12,19 @@ export const deadline = (
   from: Date,
 ) => new Date(from.getTime() + (monitor.intervalSeconds + monitor.graceSeconds) * 1000);
 
-const judge = (monitor: Monitor, result: CheckResult, now: Date) => {
+const judge = (
+  monitor: Monitor,
+  result: CheckResult,
+  now: Date,
+  // Planned work: failures are counted, but no incident is opened.
+  muted: boolean,
+) => {
   const failures = result.ok ? 0 : monitor.failures + 1;
   const goesDown =
-    !result.ok && monitor.state !== "down" && failures >= monitor.failureThreshold;
+    !muted &&
+    !result.ok &&
+    monitor.state !== "down" &&
+    failures >= monitor.failureThreshold;
   const comesBack = result.ok && monitor.state === "down";
   const cause = result.error ?? "The check failed";
 
@@ -36,16 +46,17 @@ const judge = (monitor: Monitor, result: CheckResult, now: Date) => {
 };
 
 export const recordResult = async (
-  monitorId: number,
+  { id: monitorId, projectId }: Pick<Monitor, "id" | "projectId">,
   result: CheckResult,
   now: Date,
   // Null leaves things as they are: the result no longer applies.
   applies: (monitor: Monitor) => boolean,
   nextCheckAt?: (monitor: Monitor) => Date | null,
 ) => {
+  const muted = Boolean(await findOpenWindow({ projectId }, now));
   const done = await changeMonitor(monitorId, (monitor) => {
     if (monitor.status !== "active" || !applies(monitor)) return null;
-    const outcome = judge(monitor, result, now);
+    const outcome = judge(monitor, result, now, muted);
     if (nextCheckAt) outcome.changes.nextCheckAt = nextCheckAt(monitor);
     return outcome;
   });

@@ -60,3 +60,7 @@ Routes: `/login`, `/register`, `/projects`, `/projects/:projectPid` (and
 
 - A project's monitoring screens (Monitors, one monitor, Status) use
   `api/monitor-queries.ts`, which refreshes every 15 seconds.
+
+- `/` is the dashboard. Incident notes, maintenance windows and the dashboard
+  use `api/care-queries.ts`. Pages opened from email links use
+  `<AuthLayout anyone />`, so they work while signed in.

@@ -84,6 +84,41 @@ export const DEFAULT_TEMPLATES: Record<string, TemplateText> = {
       button("{{link}}", "View monitor"),
     ].join("\n"),
   },
+  monitor_expiry: {
+    name: "Monitor - expiry warning",
+    subject: "[Expiring] {{what}} of {{monitor}} runs out in {{days}}",
+    body: [
+      tag("#b7791f", "Expiry warning"),
+      heading("{{what}} runs out in {{days}}"),
+      paragraph("Renew it before {{expires}} (UTC) to keep {{monitor}} working."),
+      "<div>{{details}}</div>",
+      button("{{link}}", "View monitor"),
+    ].join("\n"),
+  },
+  account_verify: {
+    name: "Account - confirm email",
+    subject: "Confirm your {{app_name}} email address",
+    body: [
+      heading("Confirm your email"),
+      paragraph("Hello {{name}}, confirm this address to start using {{app_name}}."),
+      button("{{link}}", "Confirm email"),
+      paragraph(
+        "The link works once, for {{expires}}. If you did not ask for this, ignore this email.",
+      ),
+    ].join("\n"),
+  },
+  account_reset: {
+    name: "Account - reset password",
+    subject: "Reset your {{app_name}} password",
+    body: [
+      heading("Reset your password"),
+      paragraph("Hello {{name}}, choose a new password for your account."),
+      button("{{link}}", "Choose a new password"),
+      paragraph(
+        "The link works once, for {{expires}}. If you did not ask for this, ignore this email.",
+      ),
+    ].join("\n"),
+  },
   server_down: {
     name: "No data - first alert",
     subject: "[Alert] No data from {{server}}",

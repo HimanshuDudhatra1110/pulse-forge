@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import {
   createMonitorController,
   deleteMonitorController,
@@ -10,6 +9,12 @@ import {
   monitorStatusController,
   statusPageController,
 } from "../controllers/apiMonitor.controller.js";
+import {
+  acknowledgeController,
+  addNoteController,
+  getIncidentController,
+} from "../controllers/incident.controller.js";
+import { maintenanceControllers } from "../controllers/maintenance.controller.js";
 import {
   addMemberController,
   listMembersController,
@@ -27,6 +32,7 @@ import {
   createMonitorSchema,
   monitorStatusSchema,
 } from "../validators/apiMonitor.validator.js";
+import { maintenanceSchema, noteSchema } from "../validators/maintenance.validator.js";
 import { memberSchema, projectSchema } from "../validators/project.validator.js";
 
 const router = Router();
@@ -57,5 +63,18 @@ router.put(
 router.delete("/:projectPid/monitors/:monitorPid", deleteMonitorController);
 router.get("/:projectPid/incidents", listIncidentsController);
 router.get("/:projectPid/status", statusPageController);
+
+router.get("/:projectPid/incidents/:incidentPid", getIncidentController);
+router.post("/:projectPid/incidents/:incidentPid/acknowledge", acknowledgeController);
+router.post(
+  "/:projectPid/incidents/:incidentPid/notes",
+  validate(noteSchema),
+  addNoteController,
+);
+
+const maintenance = maintenanceControllers("project");
+router.get("/:projectPid/maintenance", maintenance.list);
+router.post("/:projectPid/maintenance", validate(maintenanceSchema), maintenance.create);
+router.delete("/:projectPid/maintenance/:windowPid", maintenance.remove);
 
 export default router;
