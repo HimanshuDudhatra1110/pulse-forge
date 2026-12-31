@@ -1,4 +1,5 @@
 import AppError from "../errors/AppError.js";
+import type { Server } from "../models/server.model.js";
 import type { ServerRole } from "../models/serverMember.model.js";
 import { updateServer } from "../repositories/server.repository.js";
 import {
@@ -57,6 +58,11 @@ export const removeServerMember = async (
       ? await requireServerMember(userPid, serverPid)
       : await requireServerOwner(userPid, serverPid);
 
+  await dropServerMember(server, targetPid);
+};
+
+// The caller has already checked who may do this.
+export const dropServerMember = async (server: Server, targetPid: string) => {
   const members = await listServerMembers(server.id);
   const email = members.find((m) => m.pid === targetPid)?.email.toLowerCase();
   const outcome = await removeServerMemberKeepingAnOwner(server.id, targetPid);

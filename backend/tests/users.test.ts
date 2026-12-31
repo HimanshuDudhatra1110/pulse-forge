@@ -112,6 +112,51 @@ describe("user management", () => {
     assert.equal((await signIn("another-made-up-1")).status, 200);
   });
 
+  it("gives and takes away server access", async () => {
+    const made = await admin.browser.post("/api/servers", { name: "db-1" });
+    const serverPid = made.body.server.pid;
+    const path = `/api/admin/users/${plain.user.pid}/servers`;
+
+    const added = await admin.browser.post(path, { serverPid, role: "member" });
+    assert.equal(added.status, 201, JSON.stringify(added.body));
+    assert.equal(added.body.servers.length, 1);
+    assert.equal(hasInternalId(added.body), false);
+    assert.equal((await plain.browser.get(`/api/servers/${serverPid}`)).status, 200);
+    assert.equal(
+      (await admin.browser.post(path, { serverPid, role: "member" })).status,
+      409,
+    );
+
+    const removed = await admin.browser.delete(`${path}/${serverPid}`);
+    assert.equal(removed.body.servers.length, 0);
+    assert.equal((await plain.browser.get(`/api/servers/${serverPid}`)).status, 404);
+    const own = `/api/admin/users/${admin.user.pid}/servers/${serverPid}`;
+    assert.equal((await admin.browser.delete(own)).body.code, "LAST_OWNER");
+  });
+
+  it("lets people change their own password", async () => {
+    const other = new Browser(app.url);
+    await other.post("/api/auth/login", { email: plain.email, password: PASSWORD });
+    const change = (currentPassword: string) =>
+      plain.browser.post("/api/auth/password", {
+        currentPassword,
+        newPassword: "a-new-made-up-1",
+      });
+
+    const wrong = await change("not-the-password");
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.body.code, "WRONG_PASSWORD");
+
+    assert.equal((await change(PASSWORD)).status, 200);
+    assert.equal((await plain.browser.get("/api/auth/me")).status, 200);
+    assert.equal((await other.get("/api/auth/me")).status, 401);
+    const again = await new Browser(app.url).post("/api/auth/login", {
+      email: plain.email,
+      password: "a-new-made-up-1",
+    });
+    assert.equal(again.status, 200);
+  });
+
   it("an admin cannot lock themselves out, and can make another admin", async () => {
     const own = `/api/admin/users/${admin.user.pid}`;
     for (const changes of [{ role: "USER" }, { status: "disabled" }]) {

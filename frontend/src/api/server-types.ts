@@ -171,7 +171,7 @@ export interface AlertRow {
   type: "down" | "reminder" | "recovery" | "alert";
   rule: string | null;
   subject: string;
-  status: "sent" | "failed" | "skipped";
+  status: "pending" | "sent" | "failed" | "skipped";
   error: string | null;
   recipients: string[];
   createdAt: string;

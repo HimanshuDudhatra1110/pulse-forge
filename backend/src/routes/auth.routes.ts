@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import {
+  changePasswordController,
   loginController,
   logoutController,
   meController,
@@ -14,7 +15,11 @@ import {
 import authenticate from "../middlewares/auth.middleware.js";
 import { authRateLimit } from "../middlewares/rateLimit.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
-import { loginSchema, registerSchema } from "../validators/auth.validator.js";
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+} from "../validators/auth.validator.js";
 
 const router = Router();
 
@@ -34,6 +39,13 @@ router.post("/refresh", refreshController);
 router.post("/logout", logoutController);
 
 router.get("/me", authenticate, meController);
+router.post(
+  "/password",
+  authenticate,
+  authRateLimit({ skipSuccessfulRequests: true }),
+  validate(changePasswordSchema),
+  changePasswordController,
+);
 router.get("/sessions", authenticate, listSessionsController);
 router.delete("/sessions/:sessionPid", authenticate, revokeSessionController);
 

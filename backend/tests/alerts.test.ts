@@ -12,7 +12,12 @@ let checkServers: (now?: Date) => Promise<void>;
 
 before(async () => {
   app = await startTestApp();
-  ({ checkServers } = await import("../src/services/monitor.service.js"));
+  const monitor = await import("../src/services/monitor.service.js");
+  const queue = await import("../src/services/alertQueue.service.js");
+  checkServers = async (now) => {
+    await monitor.checkServers(now);
+    await queue.sendPendingAlerts(now);
+  };
   const { ensureTemplates } = await import("../src/services/emailTemplate.service.js");
   await ensureTemplates();
 
@@ -104,6 +109,22 @@ describe("alerts", () => {
     await clearReports();
   });
 
+  it("does not recover while the value hovers just under the limit", async () => {
+    await app.pool.query("DELETE FROM alerts");
+    await app.pool.query("DELETE FROM alert_states");
+    const step = async (usage_pct: number) => {
+      await sendRun({ cpu: { usage_pct } });
+      await checkServers();
+      await clearReports();
+      return (await forRule("cpu_usage")).map((a) => a.type);
+    };
+
+    assert.deepEqual(await step(72), ["alert"]);
+    assert.deepEqual(await step(68), ["alert"]);
+    assert.deepEqual(await step(72), ["alert"]);
+    assert.deepEqual(await step(60), ["alert", "recovery"]);
+  });
+
   it("has warning and critical levels for each disk", async () => {
     await owner.browser.put(`/api/servers/${pid}/alert-rules`, {
       rules: { disk_used: { enabled: true } },
@@ -117,6 +138,12 @@ describe("alerts", () => {
     await sendRun(disk(97));
     await checkServers();
     await clearReports();
+    // Just under the critical limit and back again: no second critical email.
+    for (const pct of [93, 97]) {
+      await sendRun(disk(pct));
+      await checkServers();
+      await clearReports();
+    }
     await sendRun(disk(20));
     await checkServers();
 

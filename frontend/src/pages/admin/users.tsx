@@ -1,12 +1,13 @@
 import { PlusIcon, XIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import {
+  type AccessKind,
   type AccountDetail,
-  useAddUserProject,
-  useAllProjects,
+  useAddUserAccess,
+  useAllOf,
   useCreateUser,
   useEditUser,
-  useRemoveUserProject,
+  useRemoveUserAccess,
   useSetPassword,
   useUser,
   useUsers,
@@ -129,30 +130,32 @@ function NewUser({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Projects({ account }: { account: AccountDetail }) {
-  const { data: all = [], error } = useAllProjects();
-  const add = useAddUserProject(account.user.pid);
-  const remove = useRemoveUserProject(account.user.pid);
+function Access({ account, kind }: { account: AccountDetail; kind: AccessKind }) {
+  const { data: all = [], error } = useAllOf(kind);
+  const add = useAddUserAccess(account.user.pid, kind);
+  const remove = useRemoveUserAccess(account.user.pid, kind);
   const [role, setRole] = useState("member");
-  const available = all.filter((p) => !account.projects.some((own) => own.pid === p.pid));
+  const noun = kind === "projects" ? "project" : "server";
+  const given = account[kind];
+  const available = all.filter((item) => !given.some((own) => own.pid === item.pid));
 
   return (
     <section className="space-y-2 border-t pt-4">
-      <h3 className="text-sm font-medium">Projects</h3>
-      {account.projects.length === 0 && (
-        <p className="text-sm text-muted-foreground">Not in any project.</p>
+      <h3 className="text-sm font-medium capitalize">{kind}</h3>
+      {given.length === 0 && (
+        <p className="text-sm text-muted-foreground">Not in any {noun}.</p>
       )}
       <ul className="space-y-1">
-        {account.projects.map((project) => (
-          <li key={project.pid} className="flex items-center gap-2 text-sm">
-            <span className="min-w-0 flex-1 truncate">{project.name}</span>
-            <Badge variant="outline">{project.role}</Badge>
+        {given.map((item) => (
+          <li key={item.pid} className="flex items-center gap-2 text-sm">
+            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+            <Badge variant="outline">{item.role}</Badge>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={`Remove from ${project.name}`}
+              aria-label={`Remove from ${item.name}`}
               disabled={remove.isPending}
-              onClick={() => remove.mutate(project.pid)}
+              onClick={() => remove.mutate(item.pid)}
             >
               <XIcon />
             </Button>
@@ -162,7 +165,7 @@ function Projects({ account }: { account: AccountDetail }) {
       {available.length > 0 && (
         <div className="flex gap-2">
           <Select value={role} onValueChange={setRole}>
-            <SelectTrigger className="w-28" aria-label="Role in the project">
+            <SelectTrigger className="w-28" aria-label={`Role in the ${noun}`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -170,18 +173,15 @@ function Projects({ account }: { account: AccountDetail }) {
               <SelectItem value="owner">Owner</SelectItem>
             </SelectContent>
           </Select>
-          {/* Choosing a project adds it; the box then goes back to the prompt. */}
-          <Select
-            value=""
-            onValueChange={(projectPid) => add.mutate({ projectPid, role })}
-          >
-            <SelectTrigger className="min-w-0 flex-1" aria-label="Add to a project">
-              <SelectValue placeholder="Add to a project" />
+          {/* Choosing one adds it; the box then goes back to the prompt. */}
+          <Select value="" onValueChange={(pid) => add.mutate({ pid, role })}>
+            <SelectTrigger className="min-w-0 flex-1" aria-label={`Add to a ${noun}`}>
+              <SelectValue placeholder={`Add to a ${noun}`} />
             </SelectTrigger>
             <SelectContent>
-              {available.map((project) => (
-                <SelectItem key={project.pid} value={project.pid}>
-                  {project.name}
+              {available.map((item) => (
+                <SelectItem key={item.pid} value={item.pid}>
+                  {item.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -273,7 +273,8 @@ function Account({ account }: { account: AccountDetail }) {
         {!fields.name && <ErrorMessage error={edit.error} />}
       </section>
 
-      <Projects account={account} />
+      <Access account={account} kind="projects" />
+      <Access account={account} kind="servers" />
 
       <form onSubmit={changePassword} className="space-y-3 border-t pt-4" noValidate>
         <h3 className="text-sm font-medium">New password</h3>

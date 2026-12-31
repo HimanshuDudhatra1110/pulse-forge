@@ -15,6 +15,7 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "ACCOUNT_DISABLED"
   | "OWN_ACCOUNT"
+  | "WRONG_PASSWORD"
   | "ALREADY_MEMBER"
   | "LAST_OWNER"
   | "RATE_LIMITED"

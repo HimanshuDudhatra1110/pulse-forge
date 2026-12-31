@@ -151,3 +151,11 @@ GET    /alerts | /alerts/:alertPid
        /admin/users ...  /admin/projects
        /admin/email-templates ...         /admin/email, /admin/email/test
 ```
+
+## Alerts
+
+- The checks only record alert emails; `alertQueue.service` sends them on its own
+  timer and retries failures after 1, 5, 15 and 60 minutes. Without a mail server
+  an email fails at once.
+- An open alert clears only when the value is 5% under its limit, so a value on
+  the limit does not send alert and recovery in turns.

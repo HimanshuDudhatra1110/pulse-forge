@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, lt, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, lt, lte, ne } from "drizzle-orm";
 
 import { db } from "../config/database.js";
 import { alerts } from "../models/alert.model.js";
@@ -107,4 +107,25 @@ export const findAlertForUser = async (userPid: string, alertPid: string) => {
 
 export const pruneAlerts = async (before: Date) => {
   await db.delete(alerts).where(lt(alerts.createdAt, before));
+};
+
+export const listDueAlerts = (now: Date, limit: number) =>
+  db
+    .select({
+      id: alerts.id,
+      recipients: alerts.recipients,
+      subject: alerts.subject,
+      body: alerts.body,
+      attempts: alerts.attempts,
+    })
+    .from(alerts)
+    .where(and(eq(alerts.status, "pending"), lte(alerts.nextAttemptAt, now)))
+    .orderBy(asc(alerts.nextAttemptAt), asc(alerts.id))
+    .limit(limit);
+
+export const updateAlert = async (
+  id: number,
+  changes: Partial<typeof alerts.$inferInsert>,
+) => {
+  await db.update(alerts).set(changes).where(eq(alerts.id, id));
 };

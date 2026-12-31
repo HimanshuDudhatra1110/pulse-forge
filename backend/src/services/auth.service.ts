@@ -6,10 +6,13 @@ import {
   findUserByEmail,
   findUserByEmailWithPassword,
   findUserByPid,
+  findUserIdByPid,
+  updateUser,
 } from "../repositories/user.repository.js";
 import { duplicateKey } from "../utils/db-errors.js";
 import type { ClientInfo } from "../utils/request.js";
-import { startSession } from "./session.service.js";
+import { endAllSessions, startSession } from "./session.service.js";
+import type { AuthContext } from "./token.service.js";
 
 const HASH_ROUNDS = 10;
 
@@ -82,4 +85,21 @@ export const getCurrentUser = async (userPid: string) => {
   }
 
   return toPublicUser(user);
+};
+
+export const changePassword = async (
+  auth: AuthContext,
+  data: { currentPassword: string; newPassword: string },
+) => {
+  const id = await findUserIdByPid(auth.userPid);
+  const user = await findUserByPid(auth.userPid);
+  const found = user && (await findUserByEmailWithPassword(user.email));
+  // 400, not 401: the session is fine, only what was typed is wrong.
+  if (!id || !found || !(await bcrypt.compare(data.currentPassword, found.password))) {
+    throw new AppError(400, "WRONG_PASSWORD", "Your current password is not right");
+  }
+
+  await updateUser(id, { password: await hashPassword(data.newPassword) });
+  // Every other device is signed out; this one stays.
+  await endAllSessions(id, auth.sessionPid);
 };

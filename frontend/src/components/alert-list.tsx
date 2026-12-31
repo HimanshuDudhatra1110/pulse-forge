@@ -14,7 +14,12 @@ const TYPE = {
   recovery: "Recovered",
   alert: "Alert",
 };
-const STATUS = { sent: "Email sent", failed: "Email failed", skipped: "Not emailed" };
+const STATUS = {
+  pending: "Waiting to send",
+  sent: "Email sent",
+  failed: "Email failed",
+  skipped: "Not emailed",
+};
 
 // The email exactly as written, in a frame that can run nothing.
 export function EmailFrame({ html, title }: { html: string; title: string }) {

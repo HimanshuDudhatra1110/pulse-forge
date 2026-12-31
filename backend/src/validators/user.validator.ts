@@ -24,3 +24,8 @@ export const userProjectSchema = z.object({
   projectPid: z.string().min(1, "Choose a project").max(32),
   role: memberSchema.shape.role,
 });
+
+export const userServerSchema = z.object({
+  serverPid: z.string().min(1, "Choose a server").max(32),
+  role: memberSchema.shape.role,
+});

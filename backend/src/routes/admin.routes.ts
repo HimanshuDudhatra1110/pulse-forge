@@ -15,12 +15,15 @@ import {
 } from "../controllers/admin.controller.js";
 import {
   addUserProjectController,
+  addUserServerController,
   createUserController,
   editUserController,
   getUserController,
   listAllProjectsController,
+  listAllServersController,
   listUsersController,
   removeUserProjectController,
+  removeUserServerController,
   setPasswordController,
 } from "../controllers/adminUser.controller.js";
 import validate from "../middlewares/validate.middleware.js";
@@ -34,6 +37,7 @@ import {
   editUserSchema,
   passwordSchema,
   userProjectSchema,
+  userServerSchema,
 } from "../validators/user.validator.js";
 
 const router = Router();
@@ -80,5 +84,12 @@ router.post(
 );
 router.delete("/users/:userPid/projects/:projectPid", removeUserProjectController);
 router.get("/projects", listAllProjectsController);
+router.post(
+  "/users/:userPid/servers",
+  validate(userServerSchema),
+  addUserServerController,
+);
+router.delete("/users/:userPid/servers/:serverPid", removeUserServerController);
+router.get("/servers", listAllServersController);
 
 export default router;

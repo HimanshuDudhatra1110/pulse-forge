@@ -18,8 +18,8 @@ alert emails, an email template editor), and the admin panel for all of it.
 Not built: API monitors, scheduled-job checks, incidents, status pages.
 
 The server part was ported from the owner's PHP app "server-health". The agent is
-the owner's Bash script, kept outside this repository; it does not yet send SSH
-logins, so that screen and alert stay empty until it does.
+the owner's Bash script, in `agent/` with SSH login collection added. Its log
+parser has not been run yet, here or on a server.
 
 ## Run it
 

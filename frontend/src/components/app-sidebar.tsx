@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   FolderKanbanIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   type LucideIcon,
@@ -20,6 +21,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import { useLogout, useProjects } from "@/api/queries";
 import type { User } from "@/api/types";
+import { ChangePasswordPanel } from "@/components/change-password-panel";
 import { LogoMark } from "@/components/logo";
 import { NewProjectDialog } from "@/components/new-project-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -97,6 +99,7 @@ export function AppSidebar({ user }: { user: User }) {
   const navigate = useNavigate();
   const logout = useLogout();
   const [creating, setCreating] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   // Outside a project page, keep showing the one used last.
   const current =
@@ -232,6 +235,10 @@ export function AppSidebar({ user }: { user: User }) {
                   Signed-in devices
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+                  <KeyRoundIcon />
+                  Change password
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => logout.mutate()}>
                   <LogOutIcon />
                   Log out
@@ -243,6 +250,9 @@ export function AppSidebar({ user }: { user: User }) {
       </SidebarFooter>
       <SidebarRail />
       <NewProjectDialog open={creating} onOpenChange={setCreating} />
+      {changingPassword && (
+        <ChangePasswordPanel onClose={() => setChangingPassword(false)} />
+      )}
     </Sidebar>
   );
 }

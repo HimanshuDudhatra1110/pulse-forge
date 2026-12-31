@@ -170,9 +170,16 @@ export interface AccountRow {
   projectCount: number;
 }
 
+export interface AccountAccess {
+  pid: string;
+  name: string;
+  role: "owner" | "member";
+}
+
 export interface AccountDetail {
   user: Omit<AccountRow, "projectCount">;
-  projects: { pid: string; name: string; role: "owner" | "member" }[];
+  projects: AccountAccess[];
+  servers: AccountAccess[];
 }
 
 export interface UserPage {
@@ -200,18 +207,21 @@ export const useUser = (userPid: string) =>
     queryFn: () => request<AccountDetail>("GET", `/admin/users/${userPid}`),
   });
 
-export const useAllProjects = () =>
+// Projects and servers are called "kind" here: both are given out the same way.
+export type AccessKind = "projects" | "servers";
+
+export const useAllOf = (kind: AccessKind) =>
   useQuery({
-    queryKey: ["admin", "projects"],
-    // Projects can be made or renamed by anyone at any time.
+    queryKey: ["admin", "all", kind],
+    // They can be made or renamed by anyone at any time.
     staleTime: 0,
     queryFn: async () =>
       (
-        await request<{ projects: { pid: string; name: string }[] }>(
+        await request<Record<AccessKind, { pid: string; name: string }[]>>(
           "GET",
-          "/admin/projects",
+          `/admin/${kind}`,
         )
-      ).projects,
+      )[kind],
   });
 
 // Anything that changes accounts refreshes the lists that show them.
@@ -224,6 +234,7 @@ const useAccountMutation = <Input, Output>(send: (input: Input) => Promise<Outpu
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       // The admin's own projects and member lists may have changed too.
       queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["servers"] });
     },
   });
 };
@@ -246,12 +257,15 @@ export const useSetPassword = (userPid: string) =>
     }),
   );
 
-export const useAddUserProject = (userPid: string) =>
-  useAccountMutation((data: { projectPid: string; role: string }) =>
-    request<AccountDetail>("POST", `/admin/users/${userPid}/projects`, data),
+export const useAddUserAccess = (userPid: string, kind: AccessKind) =>
+  useAccountMutation(({ pid, role }: { pid: string; role: string }) =>
+    request<AccountDetail>("POST", `/admin/users/${userPid}/${kind}`, {
+      [kind === "projects" ? "projectPid" : "serverPid"]: pid,
+      role,
+    }),
   );
 
-export const useRemoveUserProject = (userPid: string) =>
-  useAccountMutation((projectPid: string) =>
-    request<AccountDetail>("DELETE", `/admin/users/${userPid}/projects/${projectPid}`),
+export const useRemoveUserAccess = (userPid: string, kind: AccessKind) =>
+  useAccountMutation((pid: string) =>
+    request<AccountDetail>("DELETE", `/admin/users/${userPid}/${kind}/${pid}`),
   );

@@ -3,11 +3,11 @@ import { logAlert } from "../repositories/alert.repository.js";
 import type { AlertContext, EmailType, RuleKey } from "./alerts/rules.js";
 import { noDataVariables, ruleVariables } from "./email/variables.js";
 import { renderEmail } from "./emailTemplate.service.js";
-import { sendMail } from "./mail.service.js";
 
 type LoggedType = "down" | "reminder" | "recovery" | "alert";
 
-// Sends an alert email and records it, whether or not it could be sent.
+// Records an alert email. Sending is the queue's job (alertQueue.service), so a
+// slow or broken mail server never holds up the checks.
 const deliver = async (
   server: Server,
   type: LoggedType,
@@ -15,7 +15,8 @@ const deliver = async (
   email: { subject: string; html: string } | null,
 ) => {
   const recipients = server.alertEmails;
-  const entry = { serverId: server.id, type, rule, recipients, createdAt: new Date() };
+  const now = new Date();
+  const entry = { serverId: server.id, type, rule, recipients, createdAt: now };
 
   if (!email) {
     await logAlert({
@@ -27,16 +28,13 @@ const deliver = async (
     return;
   }
 
-  const outcome = recipients.length
-    ? await sendMail(recipients, email.subject, email.html)
-    : { sent: false, error: "No alert email addresses on this server" };
-
   await logAlert({
     ...entry,
     subject: email.subject.slice(0, 255),
-    status: outcome.sent ? "sent" : recipients.length ? "failed" : "skipped",
-    error: outcome.error,
     body: email.html,
+    ...(recipients.length
+      ? { status: "pending", nextAttemptAt: now }
+      : { status: "skipped", error: "No alert email addresses on this server" }),
   });
 };
 

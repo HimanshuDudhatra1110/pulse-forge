@@ -1,5 +1,6 @@
 import AppError from "../errors/AppError.js";
 import type { ProjectRole } from "../models/projectMember.model.js";
+import type { ServerRole } from "../models/serverMember.model.js";
 import {
   addMember,
   removeMemberKeepingAnOwner,
@@ -9,7 +10,14 @@ import {
   listAllProjects,
   listProjectsForUser,
 } from "../repositories/project.repository.js";
-import { listAlertRecipients, updateServer } from "../repositories/server.repository.js";
+import {
+  findServerByPid,
+  listAlertRecipients,
+  listAllServers,
+  listServersForUser,
+  updateServer,
+} from "../repositories/server.repository.js";
+import { addServerMember } from "../repositories/serverMember.repository.js";
 import {
   createUser,
   findUserByEmail,
@@ -21,6 +29,7 @@ import {
 import { duplicateKey } from "../utils/db-errors.js";
 import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { emailTaken, hashPassword, toPublicUser } from "./auth.service.js";
+import { dropServerMember } from "./serverMember.service.js";
 import { endAllSessions } from "./session.service.js";
 import type { AuthContext } from "./token.service.js";
 
@@ -48,6 +57,11 @@ export const getUser = async (userPid: string) => {
     projects: (await listProjectsForUser(userPid)).map(({ pid, name, role }) => ({
       pid,
       name,
+      role,
+    })),
+    servers: (await listServersForUser(userPid)).map(({ role, server }) => ({
+      pid: server.pid,
+      name: server.name,
       role,
     })),
   };
@@ -157,6 +171,36 @@ export const removeUserFromProject = async (userPid: string, projectPid: string)
   if (outcome === "last-owner") {
     throw new AppError(409, "LAST_OWNER", "A project needs at least one owner");
   }
+
+  return getUser(userPid);
+};
+
+export const getAllServers = () => listAllServers();
+
+export const addUserToServer = async (
+  userPid: string,
+  data: { serverPid: string; role: ServerRole },
+) => {
+  const user = await requireAccount(userPid);
+  const server = await findServerByPid(data.serverPid);
+  if (!server) throw new AppError(404, "NOT_FOUND", "Server not found");
+
+  try {
+    await addServerMember(server.id, user.id, data.role);
+  } catch (error) {
+    if (duplicateKey(error) === "server_members_server_user_unique") {
+      throw new AppError(409, "ALREADY_MEMBER", "Already a member of this server");
+    }
+    throw error;
+  }
+
+  return getUser(userPid);
+};
+
+export const removeUserFromServer = async (userPid: string, serverPid: string) => {
+  const server = await findServerByPid(serverPid);
+  if (!server) throw new AppError(404, "NOT_FOUND", "Member not found");
+  await dropServerMember(server, userPid);
 
   return getUser(userPid);
 };

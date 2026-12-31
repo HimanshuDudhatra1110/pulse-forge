@@ -174,3 +174,14 @@ export const useRemoveMember = (pid: string) => {
     },
   });
 };
+
+export const useChangePassword = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: { currentPassword: string; newPassword: string }) =>
+      request<{ message: string }>("POST", "/auth/password", data),
+    // The other devices are gone from the list now.
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.sessions }),
+  });
+};

@@ -1,5 +1,6 @@
 import {
   index,
+  int,
   json,
   mediumtext,
   mysqlEnum,
@@ -22,7 +23,10 @@ export const alerts = mysqlTable(
     rule: varchar("rule", { length: 40 }),
     recipients: json("recipients").$type<string[]>().notNull(),
     subject: varchar("subject", { length: 255 }).notNull(),
-    status: mysqlEnum("status", ["sent", "failed", "skipped"]).notNull(),
+    status: mysqlEnum("status", ["pending", "sent", "failed", "skipped"]).notNull(),
+    // How often sending was tried, and when a pending email is due next.
+    attempts: int("attempts").notNull().default(0),
+    nextAttemptAt: moment("next_attempt_at"),
     error: varchar("error", { length: 500 }),
     body: mediumtext("body"),
     createdAt: moment("created_at").notNull(),
@@ -30,6 +34,7 @@ export const alerts = mysqlTable(
   (table) => [
     index("alerts_server_time_idx").on(table.serverId, table.createdAt),
     index("alerts_time_idx").on(table.createdAt),
+    index("alerts_due_idx").on(table.status, table.nextAttemptAt),
   ],
 );
 

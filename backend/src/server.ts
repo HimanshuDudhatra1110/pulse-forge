@@ -3,6 +3,7 @@ import "dotenv/config";
 import app from "./app.js";
 import { closeDatabase, connectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
+import { sendPendingAlerts } from "./services/alertQueue.service.js";
 import { ensureTemplates } from "./services/emailTemplate.service.js";
 import { checkServers, pruneHistory } from "./services/monitor.service.js";
 import { loadRevokedSessions } from "./services/revocation.service.js";
@@ -10,6 +11,7 @@ import { cleanUpSessions } from "./services/session.service.js";
 
 const CLEANUP_INTERVAL = 60 * 60 * 1000;
 const MONITOR_INTERVAL = 60 * 1000;
+const SEND_INTERVAL = 15 * 1000;
 
 const cleanUp = async () => {
   try {
@@ -35,6 +37,15 @@ const monitor = async () => {
   }
 };
 
+// On its own timer: a slow mail server must not delay the checks.
+const sendEmails = async () => {
+  try {
+    await sendPendingAlerts();
+  } catch (error) {
+    console.error("❌ Sending alert emails failed.", error);
+  }
+};
+
 const startServer = async () => {
   await connectDatabase();
   // Before listening, so no logged-out session slips through after a restart.
@@ -43,6 +54,7 @@ const startServer = async () => {
   await cleanUp();
   setInterval(cleanUp, CLEANUP_INTERVAL).unref();
   setInterval(monitor, MONITOR_INTERVAL).unref();
+  setInterval(sendEmails, SEND_INTERVAL).unref();
 
   const server = app.listen(env.PORT, (error) => {
     if (error) throw error;

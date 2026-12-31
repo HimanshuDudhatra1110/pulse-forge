@@ -85,3 +85,10 @@ export const listActiveServers = () =>
 
 export const listAlertRecipients = () =>
   db.select({ id: servers.id, alertEmails: servers.alertEmails }).from(servers);
+
+// For the platform admin, who adds people to any server.
+export const listAllServers = () =>
+  db
+    .select({ pid: servers.pid, name: servers.name })
+    .from(servers)
+    .orderBy(asc(servers.name), asc(servers.id));

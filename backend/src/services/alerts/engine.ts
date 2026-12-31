@@ -38,6 +38,11 @@ type Reading = Awaited<ReturnType<typeof findReportsReceivedSince>>[number];
 type State = AlertState["state"];
 type Level = "ok" | "warning" | "critical";
 
+// An open alert clears only once the value is this far back under its limit, so
+// a value hovering on the limit does not send alert and recovery in turns.
+const CLEAR_MARGIN = 0.05;
+const clearsBelow = (limit: number) => limit * (1 - CLEAR_MARGIN);
+
 const RANK: Record<Level, number> = { ok: 0, warning: 1, critical: 2 };
 const FILES_PER_EMAIL = 100;
 const LOGINS_PER_EMAIL = 50;
@@ -103,7 +108,7 @@ const CONDITIONS: Partial<Record<RuleKey, (r: Reading, server: Server) => boolea
 };
 
 // Null when there is too little data to judge.
-const judge = (run: Run, key: RuleKey, settings: ResolvedRule) => {
+const judge = (run: Run, key: RuleKey, settings: ResolvedRule, firing: boolean) => {
   const window = recent(run, settings.duration);
   const metric = METRICS[key];
 
@@ -111,8 +116,12 @@ const judge = (run: Run, key: RuleKey, settings: ResolvedRule) => {
     const values = window.map(metric).filter((v) => v !== null);
     if (values.length < needed(settings.duration)) return null;
     const average = values.reduce((sum, v) => sum + v, 0) / values.length;
-    const over = average >= settings.threshold;
-    return { fire: over, hold: over, value: Number(average.toFixed(2)) };
+    const { threshold } = settings;
+    return {
+      fire: average >= threshold,
+      hold: average >= (firing ? clearsBelow(threshold) : threshold),
+      value: Number(average.toFixed(2)),
+    };
   }
 
   const bad = CONDITIONS[key];
@@ -134,7 +143,7 @@ const incident = async (run: Run, key: RuleKey, settings: ResolvedRule) => {
     return;
   }
 
-  const result = judge(run, key, settings);
+  const result = judge(run, key, settings, state.state === "firing");
   if (!result) return;
 
   const context: AlertContext = {
@@ -201,9 +210,15 @@ const levelStep = async (
 
   const newest = values[0] ?? 0;
   const sustained = levelOf(Math.min(...values));
-  const current = levelOf(newest);
   const before: Level =
     state.state === "warning" || state.state === "critical" ? state.state : "ok";
+  // The level the newest value leaves an open alert at.
+  const held: Level =
+    before === "critical" && newest >= clearsBelow(critical)
+      ? "critical"
+      : before !== "ok" && newest >= clearsBelow(warning) && newest < critical
+        ? "warning"
+        : levelOf(newest);
   const { now, server } = run;
   const context = (level: Level): AlertContext => ({
     ...extra,
@@ -228,7 +243,7 @@ const levelStep = async (
   }
   if (before === "ok") return;
 
-  if (current === "ok") {
+  if (held === "ok") {
     await saveAlertState({
       ...state,
       state: "ok",
@@ -247,7 +262,7 @@ const levelStep = async (
   }
 
   // Critical that eased to warning carries on quietly as warning.
-  const level = RANK[current] < RANK[before] ? current : before;
+  const level = RANK[held] < RANK[before] ? held : before;
   const repeat = level === "critical" ? settings.repeatCrit : settings.repeat;
   const due = repeat > 0 && minutesSince(state.lastNotifiedAt, now) >= repeat;
 

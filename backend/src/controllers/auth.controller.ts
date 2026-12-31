@@ -1,7 +1,12 @@
 import type { Request, Response } from "express";
 
 import AppError from "../errors/AppError.js";
-import { getCurrentUser, login, register } from "../services/auth.service.js";
+import {
+  changePassword,
+  getCurrentUser,
+  login,
+  register,
+} from "../services/auth.service.js";
 import { refreshAccess, signOut } from "../services/session.service.js";
 import {
   ACCESS_COOKIE,
@@ -66,4 +71,9 @@ export const logoutController = async (req: Request, res: Response) => {
 
 export const meController = async (req: Request, res: Response) => {
   res.json({ user: await getCurrentUser(getAuth(req).userPid) });
+};
+
+export const changePasswordController = async (req: Request, res: Response) => {
+  await changePassword(getAuth(req), req.body);
+  res.json({ message: "Password changed" });
 };
