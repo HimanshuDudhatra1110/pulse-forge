@@ -51,7 +51,7 @@ describe("sign up and sign in", () => {
   });
 
   test("puts no numeric ids in the token", async () => {
-    const { browser, user } = await signUp(app.url, "Ira");
+    const { browser, user } = await signUp(app.url, "Tarun");
     const claims = jwt.decode(
       browser.cookies.get("accessToken")!.value,
     ) as jwt.JwtPayload;
@@ -177,6 +177,26 @@ describe("sessions", () => {
     );
     assert.equal((await mobile.post("/api/auth/refresh")).body.action, "login");
     assert.equal((await laptop.get("/api/auth/me")).status, 200);
+  });
+
+  test("logs out every other device and keeps this one", async () => {
+    const { browser: laptop, email } = await signUp(app.url, "Bhairavi");
+    const mobile = new Browser(app.url, phone);
+    await login(mobile, email);
+    const { browser: stranger } = await signUp(app.url, "Kartikeya");
+
+    // The phone signed in last, and this device is still listed first.
+    const before = (await laptop.get("/api/auth/sessions")).body.sessions;
+    assert.deepEqual(
+      before.map((session: any) => session.current),
+      [true, false],
+    );
+
+    assert.equal((await laptop.delete("/api/auth/sessions")).status, 200);
+
+    assert.equal((await mobile.get("/api/auth/me")).body.code, "SESSION_ENDED");
+    assert.equal((await laptop.get("/api/auth/sessions")).body.sessions.length, 1);
+    assert.equal((await stranger.get("/api/auth/me")).status, 200);
   });
 
   test("stays logged out after a restart", async () => {

@@ -43,7 +43,11 @@ export const findActiveSession = async (pid: string) => {
   return session;
 };
 
-export const listActiveSessions = (userId: number, window?: Window) => {
+export const listActiveSessions = (
+  userId: number,
+  window?: Window,
+  firstPid?: string,
+) => {
   const query = db
     .select({
       pid: sessions.pid,
@@ -62,7 +66,11 @@ export const listActiveSessions = (userId: number, window?: Window) => {
     .from(sessions)
     .innerJoin(devices, eq(devices.id, sessions.deviceId))
     .where(and(eq(sessions.userId, userId), isActive()))
-    .orderBy(desc(sessions.lastUsedAt), desc(sessions.id))
+    .orderBy(
+      ...(firstPid ? [desc(eq(sessions.pid, firstPid))] : []),
+      desc(sessions.lastUsedAt),
+      desc(sessions.id),
+    )
     .$dynamic();
 
   return window ? query.limit(window.limit).offset(window.offset) : query;

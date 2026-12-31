@@ -134,7 +134,7 @@ GET    /health
 POST   /v1/ingest/:serverPid                      (agent only)
 POST   /auth/register | login | refresh | logout
 GET    /auth/me | sessions
-DELETE /auth/sessions/:sessionPid
+DELETE /auth/sessions (all but this one) | /auth/sessions/:sessionPid
 GET    /projects                  POST /projects
 GET    /projects/:projectPid      PATCH, DELETE the same
 GET    /projects/:projectPid/members      POST the same

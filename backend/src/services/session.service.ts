@@ -124,7 +124,8 @@ const requireUser = async (userPid: string) => {
 
 export const getSessions = async ({ userPid, sessionPid }: AuthContext, page: Page) => {
   const user = await requireUser(userPid);
-  const sessions = await listActiveSessions(user.id, toWindow(page));
+  // This device comes first, so it is always on the first page.
+  const sessions = await listActiveSessions(user.id, toWindow(page), sessionPid);
 
   return {
     sessions: sessions.map((session) => ({
@@ -147,6 +148,11 @@ export const endAllSessions = async (userId: number, exceptPid?: string) => {
   for (const session of await listActiveSessions(userId)) {
     if (session.pid !== exceptPid) await revoke(session.pid, userId);
   }
+};
+
+export const endOtherSessions = async ({ userPid, sessionPid }: AuthContext) => {
+  const user = await requireUser(userPid);
+  await endAllSessions(user.id, sessionPid);
 };
 
 export const cleanUpSessions = async () => {

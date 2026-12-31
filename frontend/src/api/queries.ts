@@ -86,6 +86,15 @@ export const useRevokeSession = () => {
   });
 };
 
+export const useRevokeOtherSessions = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => request("DELETE", "/auth/sessions"),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.sessions }),
+  });
+};
+
 // All of them, for the project switcher and pickers.
 export const useProjects = () =>
   useQuery({

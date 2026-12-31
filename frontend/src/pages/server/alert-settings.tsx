@@ -91,23 +91,24 @@ function RuleRow({
             {rule.tip}
             {hasReminder && " A reminder time of 0 sends no reminders."}
           </p>
-          <div className="flex flex-wrap items-start gap-4">
+          {/* The same columns in every rule, so the boxes line up down the page. */}
+          <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {numbers.map((field) => {
               const { label, unit } = fieldText(rule, field);
               const error =
                 errors[`rules.${rule.key}.${field}`] ?? errors[`${rule.key}.${field}`];
 
               return (
-                <div key={field} className="w-40 space-y-1.5">
+                <div key={field} className="space-y-1.5">
                   <Label htmlFor={`${id}-${field}`} className="text-xs">
                     {label}
                   </Label>
-                  <div className="flex items-center gap-2">
+                  <div className="relative">
                     <Input
                       id={`${id}-${field}`}
                       type="number"
                       step="any"
-                      className="w-24 bg-background"
+                      className="h-10 bg-background pr-20"
                       value={Number.isNaN(values[field]) ? "" : values[field]}
                       disabled={disabled}
                       aria-invalid={Boolean(error)}
@@ -115,23 +116,28 @@ function RuleRow({
                         onChange({ ...values, [field]: e.target.valueAsNumber })
                       }
                     />
-                    <span className="text-xs text-muted-foreground">{unit}</span>
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">
+                      {unit}
+                    </span>
                   </div>
                   {error && <p className="text-xs text-destructive">{error}</p>}
                 </div>
               );
             })}
+            {rule.fields.includes("recovery") && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium">When it recovers</p>
+                <Label className="flex h-10 items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm font-normal">
+                  Send an email
+                  <Switch
+                    checked={values.recovery}
+                    disabled={disabled}
+                    onCheckedChange={(recovery) => onChange({ ...values, recovery })}
+                  />
+                </Label>
+              </div>
+            )}
           </div>
-          {rule.fields.includes("recovery") && (
-            <Label className="flex items-center gap-2 text-sm font-normal">
-              <Switch
-                checked={values.recovery}
-                disabled={disabled}
-                onCheckedChange={(recovery) => onChange({ ...values, recovery })}
-              />
-              Email when it recovers
-            </Label>
-          )}
         </div>
       )}
     </li>

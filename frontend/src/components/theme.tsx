@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SidebarMenuButton } from "@/components/ui/sidebar";
 
 type Theme = "light" | "dark" | "system";
 
@@ -17,7 +18,8 @@ const OPTIONS = [
   { value: "system", label: "System", icon: MonitorIcon },
 ] as const;
 
-export function ThemeToggle() {
+// An icon button, or with `inSidebar` a labelled row like the other sidebar items.
+export function ThemeToggle({ inSidebar = false }: { inSidebar?: boolean }) {
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem("theme") as Theme | null) ?? "system",
   );
@@ -39,12 +41,23 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Change theme">
-          <SunIcon className="dark:hidden" />
-          <MoonIcon className="hidden dark:block" />
-        </Button>
+        {inSidebar ? (
+          <SidebarMenuButton tooltip="Change theme">
+            <SunIcon className="dark:hidden" />
+            <MoonIcon className="hidden dark:block" />
+            <span>Theme</span>
+            <span className="ml-auto text-xs text-muted-foreground">
+              {OPTIONS.find((option) => option.value === theme)?.label}
+            </span>
+          </SidebarMenuButton>
+        ) : (
+          <Button variant="ghost" size="icon" aria-label="Change theme">
+            <SunIcon className="dark:hidden" />
+            <MoonIcon className="hidden dark:block" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" side={inSidebar ? "right" : "bottom"}>
         {OPTIONS.map(({ value, label, icon: Icon }) => (
           <DropdownMenuItem key={value} onSelect={() => setTheme(value)}>
             <Icon />

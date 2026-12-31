@@ -12,6 +12,8 @@ import {
   MailIcon,
   MailsIcon,
   MonitorSmartphoneIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   PlusIcon,
   ServerIcon,
   SettingsIcon,
@@ -26,6 +28,7 @@ import type { User } from "@/api/types";
 import { ChangePasswordPanel } from "@/components/change-password-panel";
 import { LogoMark } from "@/components/logo";
 import { NewProjectDialog } from "@/components/new-project-dialog";
+import { ThemeToggle } from "@/components/theme";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -47,6 +50,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { initials } from "@/lib/format";
@@ -85,7 +89,7 @@ export function AppSidebar({ user }: { user: User }) {
   const { projectPid } = useParams();
   const { data: projects = [] } = useProjects();
   const { pathname } = useLocation();
-  const { setOpenMobile, isMobile } = useSidebar();
+  const { setOpenMobile, isMobile, state, toggleSidebar } = useSidebar();
   const navigate = useNavigate();
   const logout = useLogout();
   const [creating, setCreating] = useState(false);
@@ -198,6 +202,26 @@ export function AppSidebar({ user }: { user: User }) {
       </SidebarContent>
 
       <SidebarFooter>
+        {!isMobile && (
+          <>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <ThemeToggle inSidebar />
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Expand sidebar"
+                  title="Ctrl+B"
+                  onClick={toggleSidebar}
+                >
+                  {state === "collapsed" ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+                  <span>{state === "collapsed" ? "Expand" : "Collapse"} sidebar</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+            <SidebarSeparator className="mx-0" />
+          </>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>

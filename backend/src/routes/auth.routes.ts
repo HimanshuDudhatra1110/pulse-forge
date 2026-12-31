@@ -14,6 +14,7 @@ import {
 } from "../controllers/auth.controller.js";
 import {
   listSessionsController,
+  revokeOtherSessionsController,
   revokeSessionController,
 } from "../controllers/session.controller.js";
 import authenticate from "../middlewares/auth.middleware.js";
@@ -75,6 +76,7 @@ router.post(
   changePasswordController,
 );
 router.get("/sessions", authenticate, listSessionsController);
+router.delete("/sessions", authenticate, revokeOtherSessionsController);
 router.delete("/sessions/:sessionPid", authenticate, revokeSessionController);
 
 export default router;
