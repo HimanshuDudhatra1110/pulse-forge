@@ -34,6 +34,7 @@ export function AlertsPage() {
 
       {data?.total === 0 && (
         <EmptyState
+          art="alerts"
           icon={BellIcon}
           title="No alerts"
           description="Monitors alert on their own. Server alerts are off until you switch them on, in a server's Alert settings."

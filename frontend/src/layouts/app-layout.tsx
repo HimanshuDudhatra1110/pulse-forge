@@ -40,7 +40,7 @@ export function AppLayout() {
             <ThemeToggle />
           </div>
         </header>
-        <div className="w-full space-y-4 p-3 md:px-4">
+        <div className="flex w-full flex-1 flex-col gap-4 p-3 md:px-4">
           <Outlet />
         </div>
       </SidebarInset>

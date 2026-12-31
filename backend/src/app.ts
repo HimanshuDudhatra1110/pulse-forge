@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
+import agentRoutes from "./routes/agent.routes.js";
 import routes from "./routes/index.js";
 import ingestRoutes from "./routes/ingest.routes.js";
 import pingRoutes from "./routes/ping.routes.js";
@@ -21,6 +22,7 @@ app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use("/api/v1/ingest", ingestRoutes);
 // Jobs post whatever they like; the body is not read.
 app.use("/api/v1/ping", pingRoutes);
+app.use("/api/v1/agent", agentRoutes);
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 

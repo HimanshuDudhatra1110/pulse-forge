@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 export function CredentialsHint({ server }: { server: ServerDetail }) {
   return (
     <EmptyState
+      art="servers"
       icon={PlugZapIcon}
       title={server.lastSeenAt ? "No recent reports" : "Waiting for the first report"}
       description={
@@ -19,6 +20,9 @@ export function CredentialsHint({ server }: { server: ServerDetail }) {
       <code className="max-w-full rounded-md border bg-muted px-3 py-1.5 text-xs break-all">
         {server.endpoint}
       </code>
+      <Button asChild>
+        <Link to="setup">Setup guide and script</Link>
+      </Button>
       {server.role === "owner" && (
         <Button asChild variant="outline">
           <Link to="settings">Lost the credentials? Make new ones</Link>

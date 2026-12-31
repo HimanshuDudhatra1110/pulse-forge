@@ -1,6 +1,7 @@
+import { FileDiffIcon } from "lucide-react";
 import { useState } from "react";
 import { useFileEvents } from "@/api/server-queries";
-import { ErrorMessage, Loading } from "@/components/common";
+import { EmptyState, ErrorMessage, Loading } from "@/components/common";
 import { DataTable } from "@/components/data-table";
 import { Filter, TimeRangeBar, toFirstPage } from "@/components/list-controls";
 import { Badge } from "@/components/ui/badge";
@@ -63,7 +64,16 @@ export function ServerFileChangesPage() {
       <ErrorMessage error={error} />
       {isPending && <Loading />}
 
-      {data && (
+      {data?.total === 0 && (
+        <EmptyState
+          art="records"
+          icon={FileDiffIcon}
+          title="No file changes"
+          description="Nothing changed that matches. Try a longer time range or fewer filters."
+        />
+      )}
+
+      {data && data.total > 0 && (
         <DataTable
           rows={data.rows}
           // Events have no id, and the list is replaced whole.

@@ -1,6 +1,7 @@
+import { FileClockIcon } from "lucide-react";
 import { useState } from "react";
 import { useReportPayload, useReports } from "@/api/server-queries";
-import { ErrorMessage, Loading } from "@/components/common";
+import { EmptyState, ErrorMessage, Loading } from "@/components/common";
 import { CopyButton } from "@/components/copy-button";
 import { DataTable } from "@/components/data-table";
 import { Filter, TimeRangeBar, toFirstPage } from "@/components/list-controls";
@@ -82,7 +83,16 @@ export function ServerEntriesPage() {
       <ErrorMessage error={error} />
       {isPending && <Loading />}
 
-      {data && (
+      {data?.total === 0 && (
+        <EmptyState
+          art="records"
+          icon={FileClockIcon}
+          title="No reports here"
+          description="Nothing arrived in this time range. Try a longer one, or check the Setup tab."
+        />
+      )}
+
+      {data && data.total > 0 && (
         <DataTable
           rows={data.rows}
           rowKey={(row) => row.pid}

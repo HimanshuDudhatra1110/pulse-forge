@@ -1,6 +1,7 @@
 import { AlertCircleIcon, Loader2Icon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { type Art, Illustration } from "@/components/illustration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,25 +64,31 @@ export function ErrorMessage({ error }: { error: unknown }) {
   );
 }
 
+// Fills the rest of the screen, for a page with nothing on it yet.
 export function EmptyState({
+  art = "search",
   icon: Icon,
   title,
   description,
   children,
 }: {
+  art?: Art;
   icon: LucideIcon;
   title: string;
   description: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
-        <Icon className="size-6" />
-      </span>
-      <div className="space-y-1">
-        <h2 className="font-medium">{title}</h2>
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+    <div className="relative isolate flex min-h-[28rem] flex-1 flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl border bg-card/40 px-6 py-12 text-center">
+      {/* A faint grid of dots, fading out from the middle. */}
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(closest-side,black,transparent)] [background-size:22px_22px]" />
+      <Illustration art={art} />
+      <div className="space-y-2">
+        <h2 className="flex items-center justify-center gap-2 text-2xl font-semibold tracking-tight">
+          <Icon className="size-5 shrink-0 text-primary" />
+          {title}
+        </h2>
+        <p className="mx-auto max-w-md text-muted-foreground">{description}</p>
       </div>
       {children}
     </div>

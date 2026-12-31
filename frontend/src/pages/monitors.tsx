@@ -36,6 +36,7 @@ export function MonitorsPage() {
 
       {data?.total === 0 && (
         <EmptyState
+          art="monitors"
           icon={ActivityIcon}
           title="Watch your first API or job"
           description={

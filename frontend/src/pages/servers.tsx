@@ -37,6 +37,7 @@ export function ServersPage() {
 
       {data?.total === 0 && (
         <EmptyState
+          art="servers"
           icon={ServerIcon}
           title="Add your first server"
           description="A small script on the server reports its health once a minute: CPU, memory, disks, services, file changes and SSH logins."

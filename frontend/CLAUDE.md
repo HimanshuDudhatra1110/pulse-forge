@@ -34,6 +34,8 @@ change it), so cookies work without CORS.
 - Every list table uses `DataTable` (one layout, with the pager). Lists are paged by
   the server, 50 at a time; pickers that need every row use `requestAll`.
 - Pages fill the width with small margins.
+- A page with nothing on it uses `EmptyState`, which fills the screen; pick a drawing
+  from `components/illustration.tsx` with `art`. Lists inside a page keep one line.
 - Forms and detail views open in `SidePanel` (slides in from the right), not in a
   popup. Only yes/no confirmations are popups.
 - Show a query's error page only when there is no data (or on 404): a failed
@@ -54,7 +56,7 @@ change it), so cookies work without CORS.
 
 Routes: `/login`, `/register`, `/projects`, `/projects/:projectPid` (and
 `/members`, `/settings`), `/servers`, `/servers/:serverPid` (and `/entries`, `/files`,
-`/ssh`, `/alerts`, `/members`, `/settings`), `/alerts`, `/admin/users`,
+`/ssh`, `/alerts`, `/members`, `/setup`, `/settings`), `/alerts`, `/admin/users`,
 `/admin/email-templates`
 (and `/:templatePid`), `/admin/email`, `/account/sessions`.
 

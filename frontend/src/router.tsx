@@ -28,6 +28,7 @@ import { ServerEntriesPage } from "@/pages/server/entries";
 import { ServerFileChangesPage } from "@/pages/server/file-changes";
 import { ServerMembersPage } from "@/pages/server/members";
 import { ServerSettingsPage } from "@/pages/server/settings";
+import { ServerSetupPage } from "@/pages/server/setup";
 import { ServerSshLoginsPage } from "@/pages/server/ssh-logins";
 import { ServersPage } from "@/pages/servers";
 import { SessionsPage } from "@/pages/sessions";
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
               { path: "ssh", element: <ServerSshLoginsPage /> },
               { path: "alerts", element: <ServerAlertSettingsPage /> },
               { path: "members", element: <ServerMembersPage /> },
+              { path: "setup", element: <ServerSetupPage /> },
               { path: "settings", element: <ServerSettingsPage /> },
             ],
           },

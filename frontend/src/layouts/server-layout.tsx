@@ -24,6 +24,7 @@ const TABS = [
   ["ssh", "SSH logins"],
   ["alerts", "Alert settings"],
   ["members", "Members"],
+  ["setup", "Setup"],
   ["settings", "Settings"],
 ] as const;
 

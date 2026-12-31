@@ -263,11 +263,13 @@ function AgentCredentials() {
         open={Boolean(rotate.data)}
         onOpenChange={(open) => !open && rotate.reset()}
         title="New credentials"
+        description="The old keys no longer work."
         locked
+        wide
       >
-        {rotate.data && <CredentialsBlock credentials={rotate.data} />}
+        {rotate.data && <CredentialsBlock credentials={rotate.data} replacing />}
         <Button className="w-full" onClick={() => rotate.reset()}>
-          I copied them
+          I have saved the keys
         </Button>
       </SidePanel>
     </Card>

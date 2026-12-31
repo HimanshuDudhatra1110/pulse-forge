@@ -3,6 +3,9 @@
 `server_health_monitor.sh` runs on each monitored Ubuntu server, as a privileged
 systemd service, and posts an encrypted report to PulseForge every minute.
 
+Installing it: see [SETUP.md](SETUP.md), which the app also offers as a download.
+Keep it, `frontend/src/components/setup-steps.tsx` and the script in step.
+
 ## Settings
 
 Set these in `/etc/server-monitor.env`, which the script reads. Never write real

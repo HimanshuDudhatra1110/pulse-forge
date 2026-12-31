@@ -45,11 +45,12 @@ export function NewServerDialog({
       title={created ? `${created.server.name} added` : "Add a server"}
       description={
         created
-          ? "Install the agent with these settings to start receiving reports."
+          ? "Four steps on the server, and reports start arriving."
           : "A server has its own members, and can host several projects."
       }
       // A stray click or Escape must not throw away credentials.
       locked={Boolean(created)}
+      wide={Boolean(created)}
     >
       {created ? (
         <>
@@ -61,7 +62,7 @@ export function NewServerDialog({
               navigate(`/servers/${created.server.pid}`);
             }}
           >
-            I copied them
+            I have saved the keys
           </Button>
         </>
       ) : (

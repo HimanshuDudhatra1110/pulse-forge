@@ -63,6 +63,7 @@ export function StatusPage() {
 
       {data?.monitors.length === 0 && (
         <EmptyState
+          art="monitors"
           icon={ActivityIcon}
           title="Nothing to show yet"
           description="Add a monitor and its state appears here."
@@ -108,7 +109,7 @@ export function StatusPage() {
         </>
       )}
 
-      {data && (
+      {data && data.monitors.length > 0 && (
         <MaintenanceSection
           base={`/projects/${project.pid}`}
           canManage={project.role === "owner"}

@@ -22,6 +22,7 @@ export function DashboardPage() {
   if (!monitors.total && !servers.length) {
     return (
       <EmptyState
+        art="monitors"
         icon={ActivityIcon}
         title="Nothing is being watched yet"
         description="Add a monitor to a project, or connect a server."

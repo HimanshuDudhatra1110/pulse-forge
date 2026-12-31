@@ -35,6 +35,7 @@ export function ProjectsPage() {
 
       {data?.total === 0 && (
         <EmptyState
+          art="projects"
           icon={FolderKanbanIcon}
           title="Create your first project"
           description="A project holds the APIs and servers you want to watch, and the people who help."
