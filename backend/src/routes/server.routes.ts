@@ -3,6 +3,7 @@ import {
   getAlertRulesController,
   saveAlertRulesController,
 } from "../controllers/alert.controller.js";
+import { invitationControllers } from "../controllers/invitation.controller.js";
 import { maintenanceControllers } from "../controllers/maintenance.controller.js";
 import {
   addServerMemberController,
@@ -24,6 +25,7 @@ import {
   reportsController,
   sshLoginsController,
 } from "../controllers/serverData.controller.js";
+import { inviteRateLimit } from "../middlewares/rateLimit.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 import { maintenanceSchema } from "../validators/maintenance.validator.js";
 import { memberSchema } from "../validators/project.validator.js";
@@ -44,8 +46,22 @@ router.delete("/:serverPid", deleteServerController);
 router.post("/:serverPid/credentials", rotateCredentialsController);
 
 router.get("/:serverPid/members", listServerMembersController);
-router.post("/:serverPid/members", validate(memberSchema), addServerMemberController);
+router.post(
+  "/:serverPid/members",
+  inviteRateLimit,
+  validate(memberSchema),
+  addServerMemberController,
+);
 router.delete("/:serverPid/members/:userPid", removeServerMemberController);
+
+const invitations = invitationControllers("server");
+router.get("/:serverPid/invitations", invitations.list);
+router.post(
+  "/:serverPid/invitations/:invitationPid/resend",
+  inviteRateLimit,
+  invitations.resend,
+);
+router.delete("/:serverPid/invitations/:invitationPid", invitations.cancel);
 
 router.post("/:serverPid/projects", validate(linkProjectSchema), linkProjectController);
 router.delete("/:serverPid/projects/:projectPid", unlinkProjectController);

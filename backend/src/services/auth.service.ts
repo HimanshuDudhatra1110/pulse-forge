@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 
 import { env } from "../config/env.js";
 import AppError from "../errors/AppError.js";
+import { findInvitationByToken } from "../repositories/invitation.repository.js";
 import {
   createUser,
   findUserByEmail,
@@ -13,6 +14,7 @@ import {
 import { duplicateKey } from "../utils/db-errors.js";
 import type { ClientInfo } from "../utils/request.js";
 import { sendAccountLink } from "./account.service.js";
+import { claimInvitations, digest } from "./invitation.service.js";
 import { mailSettings } from "./mail.service.js";
 import { endAllSessions, startSession } from "./session.service.js";
 import type { AuthContext } from "./token.service.js";
@@ -42,10 +44,33 @@ export const toPublicUser = (user: User) => ({
 export const emailTaken = () =>
   new AppError(409, "EMAIL_TAKEN", "Email is already registered");
 
+// Never stops someone signing in: a failure is logged and tried next time.
+const claimQuietly = (user: { id: number; email: string }, only?: number) =>
+  claimInvitations(user, only).catch((error) =>
+    console.error("Applying invitations failed.", error),
+  );
+
 export const register = async (
-  data: { name: string; email: string; password: string },
+  {
+    inviteToken,
+    ...data
+  }: { name: string; email: string; password: string; inviteToken?: string },
   client: ClientInfo,
 ) => {
+  const invitation = inviteToken
+    ? await findInvitationByToken(digest(inviteToken))
+    : undefined;
+
+  if (inviteToken && !invitation) {
+    throw new AppError(400, "LINK_INVALID", "This invitation is used up or has expired");
+  }
+  if (invitation && invitation.email.toLowerCase() !== data.email) {
+    throw new AppError(400, "LINK_INVALID", "This invitation is for another address");
+  }
+
+  // With a mail server the link reached only them, so the address is proven.
+  const proven = Boolean(invitation) && mailSettings().configured;
+
   if (await findUserByEmail(data.email)) throw emailTaken();
 
   let user: User;
@@ -54,6 +79,7 @@ export const register = async (
     user = await createUser({
       ...data,
       password: await hashPassword(data.password),
+      isEmailVerified: proven,
     });
   } catch (error) {
     // Two sign-ups with one email at the same moment.
@@ -61,9 +87,11 @@ export const register = async (
     throw error;
   }
 
+  if (invitation) await claimQuietly(user, proven ? undefined : invitation.id);
+
   // Not signed in yet: the link in the email comes first. Sending is not
   // awaited, and a failure can be retried from the sign-in page.
-  if (verificationRequired()) {
+  if (verificationRequired() && !user.isEmailVerified) {
     sendAccountLink(user, "verify").catch((error) =>
       console.error("Sending a verification email failed.", error),
     );
@@ -96,6 +124,9 @@ export const login = async (
       "Confirm your email address first, using the link we sent",
     );
   }
+
+  // Invitations sent after the account was made, but before it was verified.
+  if (found.isEmailVerified && mailSettings().configured) await claimQuietly(found);
 
   return { user: toPublicUser(found), tokens: await startSession(found, client) };
 };

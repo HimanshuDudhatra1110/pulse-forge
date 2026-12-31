@@ -40,6 +40,7 @@ export function DataTable<Row>({
     total: number;
     perPage: number;
     noun: string;
+    plural?: string;
     onPage: (page: number) => void;
   };
 }) {

@@ -162,7 +162,7 @@ export function SessionsPage() {
               </ul>
             )}
           </Card>
-          <Pager {...data} noun="device" onPage={setPage} />
+          <Pager {...data} noun="device" onPage={setPage} hideWhenOnePage />
         </>
       )}
 

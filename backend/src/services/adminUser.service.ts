@@ -30,6 +30,7 @@ import { duplicateKey } from "../utils/db-errors.js";
 import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { dropFromMonitorAlerts } from "./apiMonitor.service.js";
 import { emailTaken, hashPassword, toPublicUser } from "./auth.service.js";
+import { claimInvitations } from "./invitation.service.js";
 import { dropServerMember } from "./serverMember.service.js";
 import { endAllSessions } from "./session.service.js";
 import type { AuthContext } from "./token.service.js";
@@ -83,6 +84,7 @@ export const addUser = async (data: {
       // The admin vouches for the address.
       isEmailVerified: true,
     });
+    await claimInvitations(user);
     return getUser(user.pid);
   } catch (error) {
     if (duplicateKey(error) === "users_email_unique") throw emailTaken();

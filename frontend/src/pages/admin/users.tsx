@@ -116,10 +116,14 @@ function NewUser({ onClose }: { onClose: () => void }) {
         <Field label="Name" name="name" error={fields.name} autoFocus />
         <Field label="Email" name="email" type="email" error={fields.email} />
         <PasswordInput value={password} onChange={setPassword} error={fields.password} />
-        <Label className="flex items-center gap-3 font-normal">
-          <Switch checked={admin} onCheckedChange={setAdmin} />
+        <div className="flex items-center gap-3 text-sm">
+          <Switch
+            aria-label="Platform admin"
+            checked={admin}
+            onCheckedChange={setAdmin}
+          />
           Platform admin
-        </Label>
+        </div>
         {!Object.keys(fields).length && <ErrorMessage error={create.error} />}
         <Button type="submit" className="w-full" disabled={create.isPending}>
           {create.isPending && <Spinner />}
@@ -237,14 +241,15 @@ function Account({ account }: { account: AccountDetail }) {
       </form>
 
       <section className="space-y-3 border-t pt-4">
-        <Label className="flex items-center gap-3 font-normal">
+        <div className="flex items-center gap-3 text-sm">
           <Switch
+            aria-label="Platform admin"
             checked={admin}
             disabled={isMe || edit.isPending}
             onCheckedChange={(on) => edit.mutate({ role: on ? "ADMIN" : "USER" })}
           />
           Platform admin
-        </Label>
+        </div>
         {isMe ? (
           <p className="text-sm text-muted-foreground">
             You cannot disable your own account or remove your admin role.

@@ -72,12 +72,9 @@ export const addServerMemberController = async (
   req: Request<{ serverPid: string }, unknown, { email: string; role: ServerRole }>,
   res: Response,
 ) => {
-  const members = await inviteServerMember(
-    getAuth(req).userPid,
-    req.params.serverPid,
-    req.body,
-  );
-  res.status(201).json({ members });
+  res
+    .status(201)
+    .json(await inviteServerMember(getAuth(req).userPid, req.params.serverPid, req.body));
 };
 
 export const removeServerMemberController = async (req: MemberRequest, res: Response) => {

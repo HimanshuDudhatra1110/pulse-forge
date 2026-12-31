@@ -6,7 +6,6 @@ import { DataTable } from "@/components/data-table";
 import { Filter, TimeRangeBar, toFirstPage } from "@/components/list-controls";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useTimeRange } from "@/hooks/use-time-range";
@@ -53,13 +52,14 @@ export function ServerFileChangesPage() {
             attrib: "Permissions",
           }}
         />
-        <Label className="flex items-center gap-2 text-sm font-normal">
+        <div className="flex items-center gap-2 text-sm">
           <Switch
+            aria-label="Code files only"
             checked={codeOnly}
             onCheckedChange={toFirstPage(setCodeOnly, setPage)}
           />
           Code files only
-        </Label>
+        </div>
       </div>
       <ErrorMessage error={error} />
       {isPending && <Loading />}

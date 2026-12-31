@@ -27,6 +27,7 @@ export function MembersPage() {
       />
       <MembersPanel
         noun="project"
+        base={`/projects/${project.pid}`}
         isOwner={isOwner}
         data={data}
         onPage={setPage}

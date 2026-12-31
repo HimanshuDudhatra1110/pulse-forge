@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   changePasswordController,
   forgotPasswordController,
+  invitationController,
   loginController,
   logoutController,
   meController,
@@ -34,7 +35,7 @@ const router = Router();
 router.post(
   "/register",
   authRateLimit({ skipSuccessfulRequests: false }),
-  validate(registerSchema),
+  validate(registerSchema.extend({ inviteToken: tokenSchema.shape.token.optional() })),
   registerController,
 );
 router.post(
@@ -64,6 +65,8 @@ router.post(
   resetPasswordController,
 );
 router.post("/verify-email", linkLimit, validate(tokenSchema), verifyEmailController);
+// A POST, so that the secret is not in an address.
+router.post("/invitation", linkLimit, validate(tokenSchema), invitationController);
 router.post("/refresh", refreshController);
 router.post("/logout", logoutController);
 

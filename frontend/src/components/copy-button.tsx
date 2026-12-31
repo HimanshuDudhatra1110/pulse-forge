@@ -1,9 +1,19 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-export function CopyButton({ value, label = "Copy" }: { value: string; label?: string }) {
+export function CopyButton({
+  value,
+  label = "Copy",
+  variant = "outline",
+  size = "sm",
+  className,
+  autoFocus,
+}: {
+  value: string;
+  label?: string;
+} & Pick<ComponentProps<typeof Button>, "variant" | "size" | "className" | "autoFocus">) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
   const copy = async () => {
@@ -18,7 +28,14 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
   };
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={copy}>
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      className={className}
+      autoFocus={autoFocus}
+      onClick={copy}
+    >
       {result === "copied" ? <CheckIcon /> : <CopyIcon />}
       {result === "copied"
         ? "Copied"

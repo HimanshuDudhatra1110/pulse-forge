@@ -1,5 +1,7 @@
 import AppError from "../errors/AppError.js";
 import type { ProjectRole } from "../models/projectMember.model.js";
+import { addContact } from "../repositories/contact.repository.js";
+import { deleteInvitationAt } from "../repositories/invitation.repository.js";
 import {
   addMember,
   countMembers,
@@ -10,6 +12,7 @@ import { findUserByEmail, findUserByPid } from "../repositories/user.repository.
 import { duplicateKey } from "../utils/db-errors.js";
 import { type Page, pageMeta, toWindow } from "../utils/pagination.js";
 import { dropFromMonitorAlerts } from "./apiMonitor.service.js";
+import { scopeOf, sendInvitation } from "./invitation.service.js";
 import { requireMembership, requireOwner } from "./project.service.js";
 
 export const getMembers = async (userPid: string, projectPid: string, page: Page) => {
@@ -25,11 +28,18 @@ export const inviteMember = async (
   projectPid: string,
   data: { email: string; role: ProjectRole },
 ) => {
-  const { projectId } = await requireOwner(userPid, projectPid);
+  const { projectId, userId, project } = await requireOwner(userPid, projectPid);
+  const place = { kind: "project", id: projectId, name: project.name } as const;
   const user = await findUserByEmail(data.email);
 
+  // No account yet: they are emailed a link to make one.
   if (!user) {
-    throw new AppError(404, "NOT_FOUND", "No account uses that email");
+    const inviter = await findUserByPid(userPid);
+    if (!inviter) throw new AppError(404, "NOT_FOUND", "Account not found");
+    await addContact(userId, data.email);
+    return {
+      invitation: await sendInvitation(inviter, data.email, place, data.role),
+    };
   }
 
   try {
@@ -41,7 +51,9 @@ export const inviteMember = async (
     throw error;
   }
 
-  return listMembers(projectId);
+  if (user.pid !== userPid) await addContact(userId, data.email);
+  await deleteInvitationAt(scopeOf(place, userId), data.email);
+  return { members: await listMembers(projectId) };
 };
 
 // Owners can remove anyone. Members can only remove themselves (leave).

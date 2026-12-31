@@ -10,6 +10,7 @@ import {
   commonVariables,
   type EmailServer,
   expiryVariables,
+  inviteVariables,
   monitorVariables,
   noDataVariables,
   ruleVariables,
@@ -100,6 +101,9 @@ export const sampleVariables = (event: string, rule: RuleKey | ""): Variables =>
     };
   }
 
+  if (event === "account_invite") {
+    return inviteVariables("Ada", "the project Shop", "https://example.com/link", 7);
+  }
   if (event.startsWith("account_")) {
     return accountVariables("Ada", "https://example.com/link", 1);
   }

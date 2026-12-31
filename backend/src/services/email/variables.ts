@@ -296,6 +296,19 @@ export const monitorVariables = (
   };
 };
 
+export const inviteVariables = (
+  inviter: string,
+  target: string,
+  link: string,
+  days: number,
+): Variables => ({
+  ...commonVariables(),
+  inviter,
+  target,
+  link,
+  expires: plural(days, "day"),
+});
+
 export const accountVariables = (
   name: string,
   link: string,

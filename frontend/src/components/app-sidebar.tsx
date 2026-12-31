@@ -19,6 +19,7 @@ import {
   SettingsIcon,
   SignalIcon,
   UsersIcon,
+  UsersRoundIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -175,6 +176,7 @@ export function AppSidebar({ user }: { user: User }) {
               <NavItem to="/projects" icon={FolderKanbanIcon} label="All projects" />
               <NavItem to="/servers" icon={ServerIcon} label="Servers" />
               <NavItem to="/alerts" icon={BellIcon} label="Alerts" />
+              <NavItem to="/people" icon={UsersRoundIcon} label="People" />
               <NavItem
                 to="/account/sessions"
                 icon={MonitorSmartphoneIcon}

@@ -78,7 +78,11 @@ describe("projects", () => {
     const unknown = await owner.browser.post(`/api/projects/${pid}/members`, {
       email: "x@example.test",
     });
-    assert.equal(unknown.status, 404);
+    // No account yet: invited instead.
+    assert.deepEqual(
+      [unknown.status, unknown.body.invitation.email, unknown.body.members],
+      [201, "x@example.test", undefined],
+    );
 
     assert.equal(
       (await friend.browser.get(`/api/projects/${pid}`)).body.project.role,

@@ -14,6 +14,7 @@ import {
   addNoteController,
   getIncidentController,
 } from "../controllers/incident.controller.js";
+import { invitationControllers } from "../controllers/invitation.controller.js";
 import { maintenanceControllers } from "../controllers/maintenance.controller.js";
 import {
   addMemberController,
@@ -27,6 +28,7 @@ import {
   listProjectsController,
   updateProjectController,
 } from "../controllers/project.controller.js";
+import { inviteRateLimit } from "../middlewares/rateLimit.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 import {
   createMonitorSchema,
@@ -44,8 +46,22 @@ router.patch("/:projectPid", validate(projectSchema), updateProjectController);
 router.delete("/:projectPid", deleteProjectController);
 
 router.get("/:projectPid/members", listMembersController);
-router.post("/:projectPid/members", validate(memberSchema), addMemberController);
+router.post(
+  "/:projectPid/members",
+  inviteRateLimit,
+  validate(memberSchema),
+  addMemberController,
+);
 router.delete("/:projectPid/members/:userPid", removeMemberController);
+
+const invitations = invitationControllers("project");
+router.get("/:projectPid/invitations", invitations.list);
+router.post(
+  "/:projectPid/invitations/:invitationPid/resend",
+  inviteRateLimit,
+  invitations.resend,
+);
+router.delete("/:projectPid/invitations/:invitationPid", invitations.cancel);
 
 router.get("/:projectPid/monitors", listMonitorsController);
 router.post(

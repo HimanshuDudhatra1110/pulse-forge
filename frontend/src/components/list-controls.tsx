@@ -98,19 +98,26 @@ export function Pager({
   total,
   perPage,
   noun,
+  plural = `${noun}s`,
   onPage,
+  hideWhenOnePage = false,
 }: {
   page: number;
   pages: number;
   total: number;
   perPage: number;
   noun: string;
+  plural?: string;
   onPage: (page: number) => void;
+  // For cards, where a pager under a single page looks out of place.
+  hideWhenOnePage?: boolean;
 }) {
   // The list can shrink under the page being viewed.
   useEffect(() => {
     if (page > pages) onPage(pages);
   }, [page, pages, onPage]);
+
+  if (hideWhenOnePage && page === 1 && pages <= 1) return null;
 
   const first = total === 0 ? 0 : (page - 1) * perPage + 1;
   const last = Math.min(page * perPage, total);
@@ -119,7 +126,7 @@ export function Pager({
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
       <span>
         {formatNumber(first)}–{formatNumber(last)} of {formatNumber(total)}{" "}
-        {total === 1 ? noun : `${noun}s`}
+        {total === 1 ? noun : plural}
       </span>
       <div className="flex items-center gap-2">
         <Button

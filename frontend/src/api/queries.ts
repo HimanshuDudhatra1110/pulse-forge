@@ -7,6 +7,7 @@ import {
 
 import { offerToSavePassword } from "@/lib/save-password";
 import { ApiError, request, requestAll } from "./client";
+import { type InviteResult, useRefreshPeople } from "./people-queries";
 import type {
   Member,
   PageMeta,
@@ -16,6 +17,9 @@ import type {
   Session,
   User,
 } from "./types";
+
+// Someone with an account joins at once; anyone else is sent an invitation.
+export type AddedMember = { invitation?: InviteResult };
 
 export const keys = {
   me: ["me"] as const,
@@ -46,7 +50,12 @@ export const useSignIn = (path: "login" | "register") => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { name?: string; email: string; password: string }) =>
+    mutationFn: (input: {
+      name?: string;
+      email: string;
+      password: string;
+      inviteToken?: string;
+    }) =>
       // A new account may have to confirm its address before it is signed in.
       request<{ user: User | null; verify?: boolean }>("POST", `/auth/${path}`, input),
     onSuccess: ({ user }, { email, password }) => {
@@ -162,11 +171,15 @@ export const useMembers = (pid: string, page = 1) =>
 
 export const useAddMember = (pid: string) => {
   const client = useQueryClient();
+  const refreshPeople = useRefreshPeople();
 
   return useMutation({
     mutationFn: (input: { email: string; role: ProjectRole }) =>
-      request("POST", `/projects/${pid}/members`, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.projects }),
+      request<AddedMember>("POST", `/projects/${pid}/members`, input),
+    onSuccess: () => {
+      refreshPeople();
+      return client.invalidateQueries({ queryKey: keys.projects });
+    },
   });
 };
 

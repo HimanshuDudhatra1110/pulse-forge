@@ -134,15 +134,20 @@ function Details() {
               />
               {emailError && <p className="text-sm text-destructive">{emailError}</p>}
             </div>
-            <Label className="flex items-center gap-3 font-normal">
-              <Switch checked={active} onCheckedChange={setActive} disabled={!isOwner} />
+            <div className="flex items-center gap-3 text-sm">
+              <Switch
+                aria-label="Monitoring on"
+                checked={active}
+                onCheckedChange={setActive}
+                disabled={!isOwner}
+              />
               <span>
                 Monitoring on
                 <span className="block text-sm text-muted-foreground">
                   When off, reports are thrown away and no alerts are sent.
                 </span>
               </span>
-            </Label>
+            </div>
             {isOwner && (
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={update.isPending}>

@@ -50,6 +50,13 @@
       "when": 1798732223719,
       "tag": "0006_loud_monster_badoon",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1798739939055,
+      "tag": "0007_acoustic_stranger",
+      "breakpoints": true
     }
   ]
 }

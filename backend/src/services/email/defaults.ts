@@ -95,6 +95,18 @@ export const DEFAULT_TEMPLATES: Record<string, TemplateText> = {
       button("{{link}}", "View monitor"),
     ].join("\n"),
   },
+  account_invite: {
+    name: "Account - invitation",
+    subject: "{{inviter}} invited you to {{app_name}}",
+    body: [
+      heading("You are invited"),
+      paragraph("{{inviter}} invited you to {{target}}."),
+      button("{{link}}", "Create your account"),
+      paragraph(
+        "The link works once, for {{expires}}. If you were not expecting this, ignore this email.",
+      ),
+    ].join("\n"),
+  },
   account_verify: {
     name: "Account - confirm email",
     subject: "Confirm your {{app_name}} email address",

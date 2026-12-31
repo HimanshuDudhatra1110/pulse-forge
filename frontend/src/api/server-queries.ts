@@ -6,6 +6,8 @@ import {
 } from "@tanstack/react-query";
 
 import { request, requestAll } from "./client";
+import { useRefreshPeople } from "./people-queries";
+import type { AddedMember } from "./queries";
 import type {
   AlertRow,
   AlertRule,
@@ -160,11 +162,15 @@ export const useServerMembers = (pid: string, page: number) =>
 
 export const useAddServerMember = (pid: string) => {
   const client = useQueryClient();
+  const refreshPeople = useRefreshPeople();
 
   return useMutation({
     mutationFn: (input: { email: string; role: ServerRole }) =>
-      request("POST", `/servers/${pid}/members`, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: serverKeys.all }),
+      request<AddedMember>("POST", `/servers/${pid}/members`, input),
+    onSuccess: () => {
+      refreshPeople();
+      return client.invalidateQueries({ queryKey: serverKeys.all });
+    },
   });
 };
 

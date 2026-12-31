@@ -2,7 +2,8 @@ import { LogOutIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { ApiError } from "@/api/client";
-import { useMe } from "@/api/queries";
+import { useAllPeople } from "@/api/people-queries";
+import { type AddedMember, useMe } from "@/api/queries";
 import type { Member, PageMeta, ProjectRole } from "@/api/types";
 import {
   ConfirmAction,
@@ -12,6 +13,8 @@ import {
   Spinner,
 } from "@/components/common";
 import { DataTable } from "@/components/data-table";
+import { InvitePanel } from "@/components/invite-panel";
+import { PendingInvitations } from "@/components/pending-invitations";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,22 +33,27 @@ type Invite = { email: string; role: ProjectRole };
 
 function AddMember({
   add,
+  members,
 }: {
+  members: Member[];
   add: {
+    data: AddedMember | undefined;
     mutate: (input: Invite, options: { onSuccess: () => void }) => void;
     error: unknown;
     isPending: boolean;
+    reset: () => void;
   };
 }) {
   const [role, setRole] = useState<ProjectRole>("member");
+  const [email, setEmail] = useState("");
   const fields = add.error instanceof ApiError ? add.error.fields : {};
+  const { data: people = [] } = useAllPeople(true);
+  const here = new Set(members.map((member) => member.email.toLowerCase()));
+  const others = people.filter((person) => !here.has(person.email.toLowerCase()));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const email = String(new FormData(form).get("email"));
-
-    add.mutate({ email, role }, { onSuccess: () => form.reset() });
+    add.mutate({ email, role }, { onSuccess: () => setEmail("") });
   };
 
   return (
@@ -57,10 +65,14 @@ function AddMember({
         <form onSubmit={submit} className="flex flex-wrap items-start gap-3" noValidate>
           <div className="min-w-56 flex-1">
             <Field
-              label="Email of an existing account"
+              label="Email address"
               name="email"
               type="email"
               placeholder="teammate@company.com"
+              list="people-to-add"
+              autoComplete="off"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               error={fields.email}
             />
           </div>
@@ -81,7 +93,37 @@ function AddMember({
             Add
           </Button>
         </form>
+        <datalist id="people-to-add">
+          {others.map((person) => (
+            <option key={person.pid} value={person.email}>
+              {person.name ?? "Invited"}
+            </option>
+          ))}
+        </datalist>
+        {others.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            From your people:
+            {others.slice(0, 8).map((person) => (
+              <Button
+                key={person.pid}
+                type="button"
+                variant={email === person.email ? "default" : "outline"}
+                size="sm"
+                className="rounded-full"
+                title={person.email}
+                onClick={() => setEmail(person.email)}
+              >
+                {person.name ?? person.email}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No account yet? They are emailed an invitation to make one.
+          </p>
+        )}
         {!fields.email && <ErrorMessage error={add.error} />}
+        <InvitePanel invitation={add.data?.invitation} onClose={add.reset} />
       </CardContent>
     </Card>
   );
@@ -90,6 +132,7 @@ function AddMember({
 // The member list of a project or a server; both work the same way.
 export function MembersPanel({
   noun,
+  base,
   isOwner,
   data,
   isPending,
@@ -99,6 +142,8 @@ export function MembersPanel({
   onPage,
 }: {
   noun: "project" | "server";
+  // "/projects/:pid" or "/servers/:pid".
+  base: string;
   isOwner: boolean;
   data: (PageMeta & { members: Member[] }) | undefined;
   onPage: (page: number) => void;
@@ -111,7 +156,7 @@ export function MembersPanel({
 
   return (
     <>
-      {isOwner && <AddMember add={add} />}
+      {isOwner && <AddMember add={add} members={data?.members ?? []} />}
 
       {isPending && <Loading />}
       <ErrorMessage error={error} />
@@ -185,6 +230,8 @@ export function MembersPanel({
           ]}
         />
       )}
+
+      {isOwner && <PendingInvitations base={base} />}
     </>
   );
 }

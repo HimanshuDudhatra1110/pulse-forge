@@ -127,8 +127,12 @@ function Editor({ template, event }: { template: Template; event: EmailEvent }) 
         </fieldset>
 
         {!htmlOnly && (
-          <Label className="flex items-center gap-3 font-normal">
-            <Switch checked={active} onCheckedChange={setActive} />
+          <div className="flex items-center gap-3 text-sm">
+            <Switch
+              aria-label="Send this email"
+              checked={active}
+              onCheckedChange={setActive}
+            />
             <span>
               Send this email
               <span className="block text-sm text-muted-foreground">
@@ -137,7 +141,7 @@ function Editor({ template, event }: { template: Template; event: EmailEvent }) 
                   : "When off, this email is not sent at all."}
               </span>
             </span>
-          </Label>
+          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-2">

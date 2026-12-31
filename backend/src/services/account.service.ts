@@ -12,6 +12,7 @@ import { saveUserToken, useUserToken } from "../repositories/userToken.repositor
 import { hashPassword } from "./auth.service.js";
 import { accountVariables } from "./email/variables.js";
 import { renderEmail } from "./emailTemplate.service.js";
+import { claimInvitations } from "./invitation.service.js";
 import { sendMail } from "./mail.service.js";
 import { endAllSessions } from "./session.service.js";
 
@@ -60,8 +61,11 @@ const redeem = async (kind: keyof typeof LINKS, token: string) => {
 };
 
 export const verifyEmail = async (token: string) => {
-  const { userId } = await redeem("verify", token);
+  const { userId, email } = await redeem("verify", token);
   await updateUser(userId, { isEmailVerified: true });
+  await claimInvitations({ id: userId, email }).catch((error) =>
+    console.error("Applying invitations failed.", error),
+  );
 };
 
 export const resetPassword = async (token: string, password: string) => {

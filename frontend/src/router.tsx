@@ -15,11 +15,13 @@ import { UsersPage } from "@/pages/admin/users";
 import { AlertsPage } from "@/pages/alerts";
 import { CrashPage } from "@/pages/crash";
 import { HomePage } from "@/pages/home";
+import { InvitePage } from "@/pages/invite";
 import { LoginPage } from "@/pages/login";
 import { MembersPage } from "@/pages/members";
 import { MonitorsPage } from "@/pages/monitors";
 import { NotFoundPage } from "@/pages/not-found";
 import { OverviewPage } from "@/pages/overview";
+import { PeoplePage } from "@/pages/people";
 import { ProjectSettingsPage } from "@/pages/project-settings";
 import { ProjectsPage } from "@/pages/projects";
 import { RegisterPage } from "@/pages/register";
@@ -52,6 +54,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/reset-password", element: <ResetPasswordPage /> },
           { path: "/verify-email", element: <VerifyEmailPage /> },
+          { path: "/invite", element: <InvitePage /> },
         ],
       },
       {
@@ -99,6 +102,7 @@ export const router = createBrowserRouter([
             ],
           },
           { path: "/alerts", element: <AlertsPage /> },
+          { path: "/people", element: <PeoplePage /> },
           {
             path: "/admin",
             element: <AdminLayout />,

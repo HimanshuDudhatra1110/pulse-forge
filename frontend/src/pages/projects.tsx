@@ -69,7 +69,9 @@ export function ProjectsPage() {
         ))}
       </div>
 
-      {data && data.total > 0 && <Pager {...data} noun="project" onPage={setPage} />}
+      {data && data.total > 0 && (
+        <Pager {...data} noun="project" onPage={setPage} hideWhenOnePage />
+      )}
 
       <NewProjectDialog open={creating} onOpenChange={setCreating} />
     </>

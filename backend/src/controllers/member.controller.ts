@@ -12,12 +12,9 @@ export const listMembersController = async (req: ProjectRequest, res: Response) 
 };
 
 export const addMemberController = async (req: ProjectRequest, res: Response) => {
-  const members = await inviteMember(
-    getAuth(req).userPid,
-    req.params.projectPid,
-    req.body,
-  );
-  res.status(201).json({ members });
+  res
+    .status(201)
+    .json(await inviteMember(getAuth(req).userPid, req.params.projectPid, req.body));
 };
 
 export const removeMemberController = async (req: MemberRequest, res: Response) => {

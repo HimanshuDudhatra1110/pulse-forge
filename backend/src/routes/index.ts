@@ -7,6 +7,7 @@ import { getAuth } from "../utils/request.js";
 import adminRoutes from "./admin.routes.js";
 import alertRoutes from "./alert.routes.js";
 import authRoutes from "./auth.routes.js";
+import peopleRoutes from "./people.routes.js";
 import projectRoutes from "./project.routes.js";
 import serverRoutes from "./server.routes.js";
 
@@ -19,6 +20,7 @@ router.use("/auth", authRoutes);
 router.get("/dashboard", authenticate, async (req, res) => {
   res.json(await getDashboard(getAuth(req).userPid));
 });
+router.use("/people", authenticate, peopleRoutes);
 router.use("/projects", authenticate, projectRoutes);
 router.use("/servers", authenticate, serverRoutes);
 router.use("/alerts", authenticate, alertRoutes);

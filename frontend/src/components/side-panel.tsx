@@ -16,6 +16,7 @@ export function SidePanel({
   description,
   wide = false,
   locked = false,
+  footer,
   children,
 }: {
   open: boolean;
@@ -25,6 +26,8 @@ export function SidePanel({
   wide?: boolean;
   // A stray click or Escape then does not close it.
   locked?: boolean;
+  // Stays in view under a long form.
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -41,6 +44,7 @@ export function SidePanel({
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">{children}</div>
+        {footer && <div className="space-y-3 border-t p-4">{footer}</div>}
       </SheetContent>
     </Sheet>
   );

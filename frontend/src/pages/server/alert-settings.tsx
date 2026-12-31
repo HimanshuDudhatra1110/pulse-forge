@@ -72,13 +72,13 @@ function RuleRow({
     <li className="space-y-3 py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <Label htmlFor={id} className="font-medium">
+          <p id={`${id}-name`} className="text-sm font-medium">
             {rule.label}
-          </Label>
+          </p>
           <p className="text-sm text-muted-foreground">{rule.summary}</p>
         </div>
         <Switch
-          id={id}
+          aria-labelledby={`${id}-name`}
           checked={values.enabled}
           disabled={disabled}
           onCheckedChange={(enabled) => onChange({ ...values, enabled })}
@@ -127,14 +127,15 @@ function RuleRow({
             {rule.fields.includes("recovery") && (
               <div className="space-y-1.5">
                 <p className="text-xs font-medium">When it recovers</p>
-                <Label className="flex h-10 items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm font-normal">
+                <div className="flex h-10 items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm">
                   Send an email
                   <Switch
+                    aria-label="Send an email"
                     checked={values.recovery}
                     disabled={disabled}
                     onCheckedChange={(recovery) => onChange({ ...values, recovery })}
                   />
-                </Label>
+                </div>
               </div>
             )}
           </div>

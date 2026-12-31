@@ -33,10 +33,20 @@ change it), so cookies work without CORS.
 - Every destructive action goes through `ConfirmAction`.
 - Every list table uses `DataTable` (one layout, with the pager). Lists are paged by
   the server, 50 at a time; pickers that need every row use `requestAll`.
+  Card lists pass `hideWhenOnePage` to `Pager`; tables always show it.
 - Pages fill the width with small margins.
+- People and invitations use `api/people-queries.ts`; an emailed link lands on
+  `/invite`.
+- Only a switch itself toggles it: give it an `aria-label`, never wrap the row in
+  a `Label`.
+- A long form gets a `wide` `SidePanel`, grouped under headings, with its buttons in
+  `footer` (see `monitor-form.tsx`).
 - There is no top bar on a wide screen: theme and collapse are sidebar rows. Phones
   get a small bar. Only one `ThemeToggle` is mounted, since it applies the theme.
 - The logo is drawn in `components/logo.tsx` and again in `public/` (SVG and two PNGs).
+- Sign-in screens (`layouts/auth-layout.tsx`) have an always-dark backdrop with a themed
+  form card. `PulseTrace` beats on typing; `reportPulseError` turns it red. The monitor
+  panel shows made-up checks and must stay labelled "Example".
 - A page with nothing on it uses `EmptyState`, which fills the screen; pick a drawing
   from `components/illustration.tsx` with `art`. Lists inside a page keep one line.
 - Forms and detail views open in `SidePanel` (slides in from the right), not in a

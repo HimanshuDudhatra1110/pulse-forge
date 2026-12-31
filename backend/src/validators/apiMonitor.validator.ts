@@ -44,7 +44,11 @@ const http = {
     .nullable()
     .transform((value) => value || null),
   timeoutMs: whole(1000, 30_000),
-  intervalSeconds: whole(60, DAY),
+  intervalSeconds: z
+    .number()
+    .int("Use a whole number of seconds")
+    .min(60, "The shortest interval is 1 minute")
+    .max(DAY, "The longest interval for a check is 24 hours"),
   failureThreshold: whole(1, 10),
   expiryAlerts: z.boolean(),
   expiryDays: z

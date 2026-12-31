@@ -1,9 +1,11 @@
+import { LockIcon, MailIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 
 import { ApiError } from "@/api/client";
 import { useAccountLink } from "@/api/queries";
-import { ErrorMessage, Field, Spinner } from "@/components/common";
+import { AuthField } from "@/components/auth-field";
+import { ErrorMessage, Spinner } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 const fieldsOf = (error: unknown) => (error instanceof ApiError ? error.fields : {});
@@ -28,7 +30,7 @@ function Back() {
 }
 
 // The secret sits after "#", which browsers do not send to any server.
-const useLinkToken = () =>
+export const useLinkToken = () =>
   useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
   )[0];
@@ -51,15 +53,22 @@ export function ForgotPasswordPage() {
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <Field
+          <AuthField
+            icon={MailIcon}
             label="Email"
             name="email"
             type="email"
             autoComplete="email"
+            placeholder="you@company.com"
             error={fields.email}
           />
           {!fields.email && <ErrorMessage error={send.error} />}
-          <Button type="submit" size="lg" className="w-full" disabled={send.isPending}>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full"
+            disabled={send.isPending}
+          >
             {send.isPending && <Spinner />}
             Send the link
           </Button>
@@ -93,15 +102,22 @@ export function ResetPasswordPage() {
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <Field
+          <AuthField
+            icon={LockIcon}
             label="New password"
             name="password"
             type="password"
             autoComplete="new-password"
+            placeholder="At least 8 characters"
             error={fields.password}
           />
           {!fields.password && <ErrorMessage error={reset.error} />}
-          <Button type="submit" size="lg" className="w-full" disabled={reset.isPending}>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full"
+            disabled={reset.isPending}
+          >
             {reset.isPending && <Spinner />}
             Save password
           </Button>
@@ -129,7 +145,7 @@ export function VerifyEmailPage() {
           <ErrorMessage error={verify.error} />
           <Button
             size="lg"
-            className="w-full"
+            className="h-11 w-full"
             disabled={verify.isPending}
             onClick={() => verify.mutate({ token })}
           >

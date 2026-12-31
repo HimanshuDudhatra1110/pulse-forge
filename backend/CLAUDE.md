@@ -66,7 +66,21 @@ Tests need MySQL on `127.0.0.1:3306` (root, no password; override with
 
 Every project action starts with `requireMembership` or `requireOwner`
 (`services/project.service.ts`). Outsiders get 404, not 403. A project always
-keeps at least one owner. Members are added by the email of an existing account.
+keeps at least one owner. Members are added by email: an existing account joins at
+once, anyone else gets an invitation (below).
+
+## People and invitations
+
+- `contacts` is each user's own list to pick from. It grants nothing. Adding a
+  member puts them on it.
+- `invitations` are one-time links (7 days, stored hashed) for an email with no
+  account: to a project, a server, or only the list (`scope` p/s/u + id).
+- With a mail server the link goes only by email, so following it proves the
+  address: all open invitations for it apply, then and at later sign-ins.
+  Without one the inviter gets the link to pass on, the address stays unverified
+  and a link applies only its own invitation. **Never return the link when mail
+  is configured.**
+- An invitation from someone who is no longer an owner is dropped, not applied.
 
 ## Servers
 
@@ -139,6 +153,10 @@ GET    /projects                  POST /projects
 GET    /projects/:projectPid      PATCH, DELETE the same
 GET    /projects/:projectPid/members      POST the same
 DELETE /projects/:projectPid/members/:userPid
+GET    /projects/:projectPid/invitations   DELETE .../:pid   POST .../:pid/resend
+        (the same under /servers/:serverPid; owners only)
+GET    /people        POST the same       DELETE .../:pid   POST .../:pid/invite
+POST   /auth/invitation (what a link is for)
 GET    /servers                   POST /servers
 GET    /servers/:serverPid        PATCH, DELETE the same
 POST   /servers/:serverPid/credentials

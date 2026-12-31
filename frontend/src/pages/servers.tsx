@@ -89,7 +89,9 @@ export function ServersPage() {
         ))}
       </div>
 
-      {data && data.total > 0 && <Pager {...data} noun="server" onPage={setPage} />}
+      {data && data.total > 0 && (
+        <Pager {...data} noun="server" onPage={setPage} hideWhenOnePage />
+      )}
 
       {alerts && alerts.rows.length > 0 && (
         <section className="space-y-3">

@@ -146,6 +146,18 @@ export const EMAIL_EVENTS: Record<string, EmailEvent> = {
       ...COMMON,
     },
   ),
+  account_invite: event(
+    "Account - invitation",
+    "Sent to someone added by email who has no account yet.",
+    {
+      inviter: plain("Who sent the invitation"),
+      target: plain('What they are invited to, e.g. "the project Shop"'),
+      link: plain("The one-time link"),
+      expires: plain('How long the link works, e.g. "7 days"'),
+      ...COMMON,
+    },
+    { required: ["link"] },
+  ),
   account_verify: event("Account - confirm email", "Sent to a new account.", ACCOUNT, {
     required: ["link"],
   }),

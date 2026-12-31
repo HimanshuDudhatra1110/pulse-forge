@@ -3,7 +3,8 @@
 
 import type { ReactNode } from "react";
 
-export type Art = "alerts" | "monitors" | "servers" | "projects" | "records" | "search";
+export type Art =
+  "alerts" | "monitors" | "servers" | "projects" | "records" | "search" | "people";
 
 const card = "fill-card stroke-border";
 const line = "fill-muted-foreground/25";
@@ -12,6 +13,35 @@ const soft = "fill-primary/15";
 const stroke = "fill-none stroke-primary";
 
 const SCENES: Record<Art, ReactNode> = {
+  people: (
+    <>
+      <circle cx="120" cy="84" r="72" className={soft} />
+      <circle cx="66" cy="76" r="16" className={card} />
+      <path d="M40 126c0-18 12-28 26-28s26 10 26 28z" className={card} />
+      <circle cx="174" cy="76" r="16" className={card} />
+      <path d="M148 126c0-18 12-28 26-28s26 10 26 28z" className={card} />
+      <circle
+        cx="120"
+        cy="66"
+        r="22"
+        className="fill-card stroke-primary"
+        strokeWidth="3"
+      />
+      <path
+        d="M82 138c0-26 17-40 38-40s38 14 38 40z"
+        className="fill-card stroke-primary"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <circle cx="160" cy="40" r="16" className={accent} />
+      <path
+        d="M160 32v16M152 40h16"
+        className="fill-none stroke-primary-foreground"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </>
+  ),
   alerts: (
     <>
       <circle cx="120" cy="82" r="62" className={soft} />

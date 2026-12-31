@@ -25,6 +25,7 @@ export function ServerMembersPage() {
       </p>
       <MembersPanel
         noun="server"
+        base={`/servers/${server.pid}`}
         isOwner={server.role === "owner"}
         data={data}
         onPage={setPage}

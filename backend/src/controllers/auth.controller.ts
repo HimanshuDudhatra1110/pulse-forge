@@ -8,6 +8,7 @@ import {
   login,
   register,
 } from "../services/auth.service.js";
+import { lookUpInvitation } from "../services/invitation.service.js";
 import { refreshAccess, signOut } from "../services/session.service.js";
 import {
   ACCESS_COOKIE,
@@ -94,6 +95,10 @@ export const resendVerificationController = linkController("verify");
 export const resetPasswordController = async (req: Request, res: Response) => {
   await resetPassword(req.body.token, req.body.password);
   res.json({ message: "Password changed" });
+};
+
+export const invitationController = async (req: Request, res: Response) => {
+  res.json({ invitation: await lookUpInvitation(req.body.token) });
 };
 
 export const verifyEmailController = async (req: Request, res: Response) => {

@@ -1,9 +1,12 @@
+import { ArrowRightIcon, LockIcon, MailIcon, UserIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 
 import { ApiError } from "@/api/client";
 import { useAccountLink, useSignIn } from "@/api/queries";
-import { ErrorMessage, Field, Spinner } from "@/components/common";
+import { AuthField } from "@/components/auth-field";
+import { ErrorMessage, Spinner } from "@/components/common";
+import { reportPulseError } from "@/components/pulse-trace";
 import { Button } from "@/components/ui/button";
 
 const COPY = {
@@ -23,7 +26,14 @@ const COPY = {
   },
 } as const;
 
-export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
+// An invitation being accepted: the address is the invited one.
+interface Invite {
+  token: string;
+  email: string;
+  description: string;
+}
+
+export function AuthForm({ mode, invite }: { mode: keyof typeof COPY; invite?: Invite }) {
   const copy = COPY[mode];
   const location = useLocation();
   const signIn = useSignIn(mode);
@@ -41,12 +51,19 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
     setEmail(String(data.get("email")));
     resend.reset();
 
-    signIn.mutate({
-      ...(mode === "register" && { name: String(data.get("name")) }),
-      email: String(data.get("email")),
-      password: String(data.get("password")),
-    });
+    signIn.mutate(
+      {
+        ...(mode === "register" && { name: String(data.get("name")) }),
+        email: String(data.get("email")),
+        password: String(data.get("password")),
+        ...(invite && { inviteToken: invite.token }),
+      },
+      { onError: reportPulseError },
+    );
   };
+
+  // The invitation page stays open to signed-in people, so it leaves by itself.
+  if (invite && signIn.data?.user) return <Navigate to="/" replace />;
 
   if (signIn.data?.verify) {
     return (
@@ -66,26 +83,39 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">{copy.title}</h1>
-        <p className="text-sm text-muted-foreground">{copy.description}</p>
+        <p className="text-sm text-muted-foreground">
+          {invite?.description ?? copy.description}
+        </p>
       </div>
 
       <form key={mode} onSubmit={submit} className="space-y-4" noValidate>
         {mode === "register" && (
-          <Field label="Name" name="name" autoComplete="name" error={fields.name} />
+          <AuthField
+            icon={UserIcon}
+            label="Name"
+            name="name"
+            autoComplete="name"
+            placeholder="Your full name"
+            error={fields.name}
+          />
         )}
-        <Field
+        <AuthField
+          icon={MailIcon}
           label="Email"
           name="email"
           type="email"
           autoComplete={mode === "login" ? "username" : "email"}
           placeholder="you@company.com"
           error={fields.email}
+          {...(invite && { value: invite.email, readOnly: true })}
         />
-        <Field
+        <AuthField
+          icon={LockIcon}
           label="Password"
           name="password"
           type="password"
           autoComplete={mode === "login" ? "current-password" : "new-password"}
+          placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"}
           error={fields.password}
         />
         {mode === "login" && (
@@ -112,9 +142,15 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
               Send the link again
             </Button>
           ))}
-        <Button type="submit" size="lg" className="w-full" disabled={signIn.isPending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="group h-11 w-full"
+          disabled={signIn.isPending}
+        >
           {signIn.isPending && <Spinner />}
           {copy.submit}
+          <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
         </Button>
       </form>
 
